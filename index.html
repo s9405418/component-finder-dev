@@ -76,6 +76,13 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .vb p{margin:2px 0 8px;font-size:15px;color:#50636b}.vb .bs{display:flex;gap:8px;margin-top:10px}.vb button{flex:1;min-height:48px;border:1px solid #0b5f76;border-radius:12px;background:none;color:#0b5f76;font-size:16px}.vb button.m{background:#0b3b4a;color:#fff}
 .lg{display:inline-flex;align-items:center;gap:7px;margin-right:16px;color:#0e1f25;font-weight:600}.lg i{width:22px;height:6px;border-radius:3px;background:var(--k)}.lg.sq i{width:18px;height:14px;background:none;border:3px solid var(--k)}
 @media(prefers-reduced-motion:no-preference){main.fx>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
+.deck-s{flex:none;width:38px;height:38px;object-fit:contain;background:#fff;border-radius:5px;box-shadow:0 0 0 1px var(--line)}.deck-n{flex:none;font-size:21px}
+.deck-h{display:flex;gap:14px;align-items:center}.deck-h .deck-s{width:56px;height:56px}.deck-h>div{flex:1;min-width:0}.deck-h small{color:var(--mut);font-size:14.5px;line-height:1.35;display:block}.deck-h>b{font-size:36px;line-height:1}
+.deck-r{margin:12px 0 0}.deck-c{margin-top:16px}.deck-c b{font-size:18px;margin-left:3px}.deck-x li{padding:8px 14px;font-size:16px}
+.deck-m{position:relative;margin:0 -16px;border-block:1px solid var(--line);background:#fff}.deck-v{display:grid;align-content:safe center;height:min(46vh,400px);overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.deck-v>div{position:relative;margin:auto}
+.deck-v img{display:block;width:100%;height:100%}.deck-v svg{position:absolute;inset:0;width:100%;height:100%;stroke:#d100b5;stroke-width:var(--w)}.deck-v path{opacity:0}.deck-v .on{stroke-width:calc(var(--w)*1.7)}.deck-v .on path{opacity:.75}.deck-v .on circle{fill:#d100b533}
+.deck-b{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}.deck-b p{margin:0}.deck-z{display:flex;gap:6px;flex:none}.deck-z button{min-width:46px;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;display:grid;place-items:center;cursor:pointer}.deck-z svg{width:22px;height:22px}
+[data-pl][aria-current=true]{box-shadow:inset 5px 0 0 #d100b5;background:var(--sel)}[data-pl]{padding-left:16px}.deck-src{margin-top:24px}
 .ends{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;margin:4px 0 14px}.ends button{min-height:76px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:14px;color:var(--mut);line-height:1.25;cursor:pointer}.ends b{display:block;font:700 27px/1.15 var(--num);color:var(--ink)}.ends [aria-pressed=true]{border-color:var(--acc);background:var(--sel)}.ends svg{justify-self:center;color:var(--mut)}
 .tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}.tks button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:700 21px/1.1 var(--num);cursor:pointer;padding:4px}.tks small{display:block;font:500 11.5px/1.2 -apple-system,"PingFang TC",sans-serif;color:var(--mut)}.tks .off{opacity:.42}.tks .a{background:#1464ff;border-color:#1464ff;color:#fff}.tks .z{background:#0a7a35;border-color:#0a7a35;color:#fff}.tks .a small,.tks .z small{color:#fff}
 .tkh{font-size:14px;color:var(--mut);margin:12px 0 6px}
@@ -94,6 +101,17 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .eto-c{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:14px;overflow:hidden}.eto-e{padding:12px 14px}.eto-e+.eto-e{border-top:1px solid var(--line)}.eto-e i,.eto-e b,.eto-e span,.eto-e small{display:block;overflow-wrap:anywhere}.eto-e i{font-style:normal;font-size:14px;color:var(--mut)}.eto-e b{font-size:17.5px;margin:2px 0}.eto-e small{color:var(--mut)}
 .eto-x{flex-wrap:wrap}
 .eto-h+h1+.warn{margin-top:14px}
+.path-tks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.path-tks button{min-height:60px;font-size:20px}.path-tks small{font-size:12.5px;margin-top:2px}
+.path-nm{font-weight:500;font-size:14.5px;color:var(--mut);margin-left:8px}
+.path-by button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:10px 4px;font-size:14.5px;line-height:1.4;color:var(--mut);cursor:pointer}.path-by button:focus-visible{outline:3px solid var(--acc)}.path-by b.num{display:inline;font-size:16.5px;color:var(--ink);margin-right:4px}
+.path-w{margin:14px 0 0}.path-w p{margin:0}.path-w p+p{margin-top:8px}.path-ms{margin-top:28px}.path-ms b{display:block;margin-bottom:6px}
+.path-cls{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+.path-ft{margin-top:24px}
+.proc-w{display:flex;gap:10px;border-left-width:6px;margin-bottom:10px}.proc-w>div{flex:1;min-width:0;overflow-wrap:anywhere}.proc-w>b{flex:none;font-size:14px;line-height:1.7}.proc-D{border-left-color:var(--shut)}.proc-D>b{color:var(--shut)}.proc-N>b,.proc-W>b,.proc-I>b{color:var(--hold)}
+.proc-p{margin-top:4px;overflow-wrap:anywhere;font-size:12.5px;line-height:1.35;color:var(--mut)}.proc-p b{font-weight:600;margin-right:6px}
+.proc-l li{display:flex;gap:12px;padding:12px 14px}.proc-l li>div{min-width:0;flex:1;line-height:1.6}.proc-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--card);display:grid;place-items:center;font:700 16px/1 var(--num)}.proc-k{flex:none;width:9px;height:9px;margin:9px 4px 0;border-radius:50%;background:var(--mut)}
+.proc-c{border:0;background:none;padding:3px 0;color:var(--acc);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.proc-u{border-bottom:2px dotted var(--mut);font-weight:700}
+.proc-l li>div b,.proc-l li>div span,.proc-w div b{display:inline}.proc-l li>div b.proc-v{display:block;font-size:18px}.proc-f{margin:0;border-top:1px solid var(--line)}.proc-f summary{color:var(--ink)}.proc-f>div{padding:0 0 14px;line-height:1.6}h2.proc-h{font-size:20px;color:var(--ink);scroll-margin-top:72px}
 </style></head><body>
 <header id="hd">
 <div class="row" id="hf"><label class="sb"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="編碼、名稱或艙號" aria-label="輸入編碼、名稱或艙號"></label><button id="cl">清除</button></div>
@@ -420,8 +438,49 @@ if(cv.addEventListener){
 }
 </script>
 <script>
-// 甲板模組。資料放 data/modules/deck.json，在這裡讀 d.M.deck
-mod({id:'deck',dept:'甲板',tools:[]});
+// 甲板模組：救生消防設備。資料在 d.M.deck（deck_safety.py 由安全圖產生），格式見該檔開頭。這裡不寫任何船舶資料
+const DK={get D(){return d.M&&d.M.deck},q:'',z:0},DKS={PS:'左舷',SB:'右舷',CL:'中線附近'};
+const dkN=k=>(DK.D.K.find(z=>z[0]===k)||[k,k])[1],dkPl=(i,k)=>(DK.D.P[i]||{})[k]||[],dkSum=a=>a.reduce((s,p)=>s+p[0],0);
+const dkC=(i,k)=>DK.D.I[i][7][k]||dkSum(dkPl(i,k)),dkOn=i=>DK.D.K.map(z=>z[0]).filter(k=>dkC(i,k)),dkTot=i=>DK.D.I[i][3]||dkOn(i).reduce((s,k)=>s+dkC(i,k),0);
+const dkImg=i=>`<img class="deck-s" alt="" src="data:image/webp;base64,${E(DK.D.I[i][5])}">`;
+const dkRow=(i,k)=>{const v=DK.D.I[i];return `<button class="rw" data-u="deck/safety/i/${E(i)}${k?'/'+E(k):''}">${dkImg(i)}<span><b>${E(v[0])}</b><small>${E(k?v[4]||v[1]:dkOn(i).map(z=>z+' '+dkC(i,z)).join('　')||v[4]||v[1])}</small></span><b class="num deck-n">${k?dkC(i,k):dkTot(i)}</b>${GO}</button>`};
+const dkGrp=(ids,k)=>DK.D.G.map((g,j)=>{const a=ids.filter(i=>DK.D.I[i][2]===j);return a.length?sec(E(g),li(a.map(i=>dkRow(i,k)))):''}).join('');
+const dkIds=()=>DK.D.O;
+const dkHit=t=>{const w=t.toLowerCase().split(/\s+/).filter(Boolean);return w.length?dkIds().filter(i=>{const v=DK.D.I[i],s=[v[0],v[1],v[4],DK.D.G[v[2]]].join(' ').toLowerCase();return w.every(x=>s.includes(x))}):dkIds()};
+const dkSrc=()=>`<p class="mut deck-src">依 <span class="num">${E(DK.D.doc.no)}</span> ${E(DK.D.doc.name)}，第 ${E(DK.D.doc.rev)} 版（${E(DK.D.doc.date)}）。還沒和現場核對。</p>`;
+const dkGo=a=>{st.a='deck/safety'+a;history.replaceState(st,'');const y=scrollY;dkView();scrollTo(0,y)};      // 同一頁換選項，不增加返回層級
+function dkView(){
+  const [,,a,b,c]=st.a.split('/');if(a==='i'&&DK.D.I[b])return dkItem(b,c);
+  const all=a==='all',k=all?'':DK.D.K.some(z=>z[0]===a)?a:LS.get('deck.k','A');
+  const chips=DK.D.K.map(z=>`<button data-dk="/${E(z[0])}" aria-pressed="${z[0]===k}">${E(z[1])}</button>`).join('');
+  m.innerHTML=`<div class="seg3"><button data-dk="/${E(LS.get('deck.k','A'))}" aria-pressed="${!all}">依甲板</button><button data-dk="/all" aria-pressed="${all}">依設備</button></div>`
+    +(all?'<input class="fil" id="dkq" type="search" placeholder="設備名稱，例如 EEBD、救生圈" autocomplete="off"><div id="dkl"></div>':`<div class="chips">${chips}</div>${dkGrp(dkIds().filter(i=>dkC(i,k)),k)}`)+dkSrc();
+  if(all){const f=()=>{const h=dkHit(DK.q);$('dkl').innerHTML=h.length?dkGrp(h):'<p class="mut">沒有符合的設備。</p>'};$('dkq').value=DK.q;$('dkq').oninput=e=>{DK.q=e.target.value.trim();f()};f()}
+  else{LS.set('deck.k',k);const p=m.querySelector('.chips [aria-pressed=true]');if(p)p.parentNode.scrollLeft=p.offsetLeft-p.parentNode.clientWidth/2+p.offsetWidth/2}
+  dkBind();
+}
+const dkBind=()=>m.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>dkGo(b.dataset.dk));
+function dkItem(i,k){
+  const v=DK.D.I[i],on=dkOn(i);if(!on.includes(k))k=on[0];title(v[0]);
+  const A=k?dkPl(i,k):[],n=k?dkC(i,k):0,s=dkSum(A),M=k&&DK.D.M[k],w=p=>`約 #${p[1]} ${DKS[p[2]]}`;
+  m.innerHTML=`<div class="deck-h">${dkImg(i)}<div><h1>${E(v[0])}</h1><small>${E(v[1])}</small></div><b class="num">${dkTot(i)}</b></div>${v[4]?`<p class="deck-r">${E(v[4])}</p>`:''}`
+    +(v[6].length?fold(/：$/.test(v[6][0])?v[6][0].slice(0,-1):'規格與數量',`<ul class="deck-x">${v[6].filter(x=>!/：$/.test(x)).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`):'')
+    +(on.length?`<div class="chips deck-c">${on.map(z=>`<button data-dk="/i/${E(i)}/${E(z)}" aria-pressed="${z===k}">${E(dkN(z))} <b class="num">${dkC(i,z)}</b></button>`).join('')}</div>`:'<p class="mut">圖例表只有總數，沒有分層。位置看各層平面圖。</p>')
+    +(k&&!A.length?'<p class="mut">圖例表只有數量。位置直接看平面圖上的符號。</p>':A.length&&s!==n?`<div class="warn">圖例表寫 ${n}，圖上標出 ${s}。${s<n?'一個符號可能代表好幾個，也可能漏標。':''}</div>`:k&&A.length&&!v[7][k]&&Object.keys(v[7]).length?`<div class="warn">圖例表沒有列在這一層，圖上標出 ${s}。</div>`:'')
+    +(M?`<div class="deck-m"><div class="deck-v" id="dkv" tabindex="0" role="group" aria-label="${E(dkN(k))}平面圖"><div id="dkp"><img alt="" src="data:image/webp;base64,${E(M[2])}"><svg viewBox="0 0 ${+M[0]} ${+M[1]}" aria-hidden="true">${A.map((p,j)=>`<g data-j="${j}">${p[5].map(q=>`<path d="M${p[3]+25.5} ${p[4]+25.5}L${q[0]} ${q[1]}"/><circle cx="${q[0]}" cy="${q[1]}" r="15"/>`).join('')}<rect x="${p[3]-5}" y="${p[4]-5}" width="61" height="61" rx="6"/></g>`).join('')}</svg></div></div></div><div class="deck-b"><p class="mut deck-t">船首朝右。${A.length?'圓圈是設備位置，方框是圖上的符號。':''}</p><div class="deck-z"><button id="dk0">全圖</button><button id="dk1" aria-label="縮小">${svg('<path d="M5 12h14"/>')}</button><button id="dk2" aria-label="放大">${svg('<path d="M5 12h14M12 5v14"/>')}</button></div></div>`:'')
+    +(A.length?sec(`${E(dkN(k))}的位置`,li(A.map((p,j)=>`<button class="rw" data-pl="${j}"><span><b>${w(p)}</b>${p[5].length>1?`<small>引線指到 ${p[5].length} 處</small>`:''}</span>${p[0]>1?`<b class="num deck-n">${p[0]} 個</b>`:''}</button>`))+'<p class="mut"># 是肋位，由圖面量出，可能差一兩格。</p>'):'')+dkSrc();
+  dkBind();if(M)dkMap(M,A);
+}
+function dkMap(M,A){
+  const v=$('dkv'),p=$('dkp'),fit=()=>v.clientWidth/M[0];let z=0;
+  const zoom=(s,x,y)=>{const cx=x==null?(v.scrollLeft+v.clientWidth/2)/z:x,cy=y==null?(v.scrollTop+v.clientHeight/2)/z:y;z=Math.max(fit(),Math.min(1.6,s));p.style.width=M[0]*z+'px';p.style.height=M[1]*z+'px';v.style.setProperty('--w',2.5/z);v.scrollLeft=cx*z-v.clientWidth/2;v.scrollTop=cy*z-v.clientHeight/2};
+  const pick=(j,s)=>{const q=A[j];m.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-current',+b.dataset.pl===j));p.querySelectorAll('g').forEach(g=>g.classList.toggle('on',+g.dataset.j===j));zoom(s||Math.max(z,.6),q[5][0][0],q[5][0][1])};
+  z=fit();A.length?pick(0,.6):zoom(.45,M[0]/2,M[1]/2);
+  $('dk0').onclick=()=>zoom(0);$('dk1').onclick=()=>zoom(z/1.5);$('dk2').onclick=()=>zoom(z*1.5);
+  m.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{pick(+b.dataset.pl);const r=v.getBoundingClientRect(),h=document.querySelector('header').offsetHeight;if(r.top<h)scrollBy(0,r.top-h-8)});
+}
+mod({id:'deck',dept:'甲板',tools:[{id:'safety',name:'救生消防設備',desc:'每層甲板有哪些救生、消防設備，數量和位置',icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5m5 5L18 18m0-12-3.5 3.5m-5 5L6 18"/>',ready:()=>!!(DK.D&&DK.D.I),view:dkView}],
+  search:t=>{if(!DK.D||!DK.D.I||!/[^\x00-\x7f]{2}|[a-z]{3}/i.test(t))return '';const h=dkHit(t);return h.length?sec(`救生消防設備（${h.length}）`,li(h.slice(0,8).map(i=>dkRow(i)))):''}});
 </script>
 <script>
 // 機艙模組：駁運路徑。路徑事先算好放在資料檔（d.R），這裡只負責選擇與顯示
@@ -616,6 +675,104 @@ function eView(m){
 mod({id:'eto',dept:'電機',tools:[{id:'power',name:'查電源與電纜',desc:'盤號、電纜號、設備編碼或警報，查供電迴路和兩端位置',icon:'<path d="M13 3 6 13h5l-1 8 8-11h-5z"/>',ready:()=>!!ETO.D,view:eView}],
   card(x){if(!ETO.D||x[1]===1)return '';const o=eFind(x[0]);if(!o.r.length&&!o.c.length)return '';return sec('供電與電纜',li([...o.r.slice(0,4).map(eRR),eRow(eGo('q',x[0]),ICW,'全部相關電纜與點位',`${o.r.length} 個迴路，${o.c.length} 條電纜，${o.i.length} 個 IAS 點位`)]))},
   search(t){if(!ETO.D||cur||t.length<3)return '';const o=eFind(t),n=eUnit(o);if(!n)return '';const a=[...o.b.map(eRB),...o.r.map(eRR),...o.c.map(eRC),...o.i.map(eRI)].slice(0,4);if(n>4)a.push(eRow(eGo('q',t),ICB,'在電機工具看全部',`共 ${n} 筆`));return sec('電機',li(a))}});
+</script>
+<script>
+// 管路路徑模組：LO 駁運與設備隔離。資料在 d.M.path，由 path_lo.py 產生
+// lo：P 端點、V 管件 [種類,圖面標示,用途]、E 折線、N 注意事項、R 路徑；iso：隔離樣板
+const PT={B:'球閥',F:'蝶閥',C:'止回閥',S:'自閉閥',N:'截止止回閥',Y:'濾器',M:'流量計',H:'軟管接頭',P:'泵'},pd=()=>d.M&&d.M.path;
+let PL={a:'',b:'',y:0,at:'a'};
+const PF='<p class="mut path-ft">依 PID 推算、未經現場驗證，操作以船上程序和正式圖面為準。';
+const pv=c=>pd().lo.V[c]||['','',''],px=c=>BY.get(c)||[],pmark=t=>t==='TO BE SECURED IN OPEN POSITION'?'圖面標示固定開':t?'圖面標示 '+t:'';
+const psub=(c,s)=>E([PT[pv(c)[0]],s||pv(c)[2],pmark(pv(c)[1]),px(c)[3]].filter(Boolean).join(' · '));
+const pbtn=(c,s,w,k,no)=>`<button class="rw" data-pv="${E(c)}"${no?` data-pn="${E(no)}"`:''}><span><b class="num">${E(c)}</b><small>${psub(c,s)}</small></span>${w?`<span class="st ${k}" style="flex:none">${w}</span>`:''}</button>`;
+const pcls=a=>`<ul class="cls path-cls">${a.map(([c,s,no])=>`<li><button class="rw" data-pv="${E(c)}"${no?` data-pn="${E(no)}"`:''}>${VC}<span><b class="num">${E(c)}</b><small>${psub(c,s)}</small></span></button></li>`).join('')}</ul>`;
+const pget=(a,b)=>[0,1].map(y=>pd().lo.R[`${a}>${b}|${y}`]),pto=(a,b)=>pget(a,b).some(Boolean);
+
+const popen=(r,c)=>'BFS'.includes(pv(c)[0])&&!r.q.includes(c);
+
+// ---- LO 駁運 ----
+function pathLo(){
+  const L=pd().lo,P=L.P,nm=k=>P.find(p=>p[0]===k),from=k=>P.some(p=>pto(k,p[0])),R=PL.a&&PL.b?pget(PL.a,PL.b):[];if(!R[PL.y])PL.y=0;const r=R[PL.y];let h='';
+  if(r){
+    const i=r.f.indexOf(r.p),k=j=>r.p&&j>i?'#0a9a48':'#1464ff',op=r.f.filter(c=>popen(r,c)),br=r.q.filter(c=>!r.f.includes(c)),nd=(t,c,x)=>`<li class="${x||''}" style="--k:${c}"><div class="nd">${t}</div></li>`,z=p=>E(p[1])+` <small class="path-nm">${E(p[2])}</small>`;
+    const hold=c=>`<li style="--k:#0a9a48"><span class="gl ho">${VO}</span>${pbtn(c,'','保持開','ho')}</li>`;
+    const it=(c,j)=>c===r.p?nd(E(px(c)[2]||c),'#0a9a48','pu'):op.includes(c)?`<li style="--k:${k(j)}"><span class="gl op">${VO}</span>${pbtn(c,'','開','op')}</li>`:r.q.includes(c)?hold(c):`<li class="path-by" style="--k:${k(j)}"><button data-pv="${E(c)}"><b class="num">${E(c)}</b> ${psub(c)}</button></li>`;
+    h=(R[1]?`<div class="opt"><label>流量計<select id="py"><option value="0">經過</option><option value="1"${PL.y?' selected':''}>旁通</option></select></label></div>`:'')
+    +(r.w.length?`<div class="warn path-w">${r.w.map(j=>`<p>${E(L.N[j])}</p>`).join('')}${r.src?`<p class="mut">${E(r.src)}</p>`:''}</div>`:'')
+    +`<p class="act"><button class="btn" id="pg"${PK[r.n]?'':' disabled'}>在 PID 上看路徑</button></p>${PK[r.n]?'':'<p class="mut">要先匯入 PID 圖檔。</p>'}`
+    +`<h2><span class="op">要開 ${op.length}</span>${r.q.length?`<span class="ho">確認保持開 ${r.q.length}</span>`:''}</h2><p class="mut">依油流方向排列，不是操作順序。</p><ul class="flow">${nd(z(nm(PL.a)),'#1464ff')}${r.f.map(it).join('')}${nd(z(nm(PL.b)),r.p?'#0a9a48':'#1464ff')}</ul>`
+    +(br.length?`<p class="mut">同時相通的分支，確認保持開：</p><ul>${br.map(c=>`<li>${pbtn(c,'','保持開','ho')}</li>`).join('')}</ul>`:'')
+    +`<h2><span class="cl">要關或確認已關 ${r.c.length}</span></h2>${pcls(r.c.map(c=>[c]))}`;
+  }
+  const can=k=>PL.at==='a'?from(k):PL.a?pto(PL.a,k):P.some(p=>pto(p[0],k)),G=[...new Set(P.map(p=>p[3]))].map(g=>[g,P.filter(p=>p[3]===g&&can(p[0]))]).filter(g=>g[1].length);
+  const end=(k,t,v)=>`<button data-pe="${k}" aria-pressed="${PL.at===k}">${t}<b>${v?E(nm(v)[1]):'選擇'}</b>${v?E(nm(v)[2]):''}</button>`;
+  m.innerHTML=`<div class="ends">${end('a','從',PL.a)}${svg('<path d="M4 12h15m-6-6 6 6-6 6"/>')}${end('b','到',PL.b)}</div>`
+  +(r&&!PL.op?'':`<p class="mut">${PL.at==='a'?'選來源。':PL.a?'只列出圖面上通得到的目的。':'選目的。'}</p>`+G.map(g=>`<div class="tkh">${E(g[0])}</div><div class="tks path-tks">${g[1].map(p=>`<button data-pk="${p[0]}" class="${p[0]===PL.a?'a':p[0]===PL.b?'z':''}">${E(p[1])}<small>${E(p[2])}</small></button>`).join('')}</div>`).join(''))+h
+  +PF+'不含液位、透氣和溢流檢查。推進馬達和推進器的廢油要用移動式泵和軟管，這裡沒有列。</p>';
+  m.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{PL.op=!(PL.op&&PL.at===b.dataset.pe);PL.at=b.dataset.pe;pathLo()});
+  m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PL[PL.at]=b.dataset.pk;PL.y=0;if(PL.a&&PL.b&&!pto(PL.a,PL.b)){PL[PL.at==='a'?'b':'a']=''}PL.op=0;PL.at=PL.a?'b':'a';pathLo();scrollTo(0,0)});
+  if(!r)return;if($('py'))$('py').onchange=e=>{PL.y=+e.target.value;pathLo()};
+  const go=c=>pathPid(r.n,{E:L.E,s:r.s,d:r.d,t:nm(PL.a)[1]+' → '+nm(PL.b)[1],o:r.f.filter(c=>popen(r,c)),q:r.q,c:r.c,l:r.p?['泵前','泵後']:['路徑','']},c);
+  $('pg').onclick=()=>go();m.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>go(b.dataset.pv));
+}
+
+// ---- 設備隔離 ----
+function pathIso(){
+  const I=pd().iso,x=I.find(z=>z.id===st.a.split('/')[2]);
+  if(!x){
+    m.innerHTML=`<p class="mut">選要保養的設備。目前只整理了 ${I.length} 個，其他設備還沒有。</p>`+li(I.map(z=>`<button class="rw" data-u="path/iso/${z.id}"><span><b>${E(z.t)}</b><small><span class="num">${E(z.eq)}</span> · ${E(z.sub)}</small></span>${GO}</button>`))+PF+'</p>';return}
+  title(x.t);const ps=a=>a.map(t=>`<p>${E(t)}</p>`).join(''),no=a=>a.map(z=>[z[0],z[1],z[2]]),lk=k=>{const [o,a]=k.split(':');return MODS.some(z=>z.id===o)&&d.M[o]?` data-u="${o}/power/c/${a}"`:''};
+  m.innerHTML=`<h1>${E(x.t)}</h1><p class="mut"><span class="num">${E(x.eq)}</span> · ${E(px(x.eq)[3]||'')||E(x.sub)}</p>`
+  +`<p class="act"><button class="btn" id="pg"${PK[x.no]?'':' disabled'}>在 PID 上看隔離範圍</button></p>${PK[x.no]?'':'<p class="mut">要先匯入 PID 圖檔。</p>'}<p class="mut">分類列出，不是操作順序。</p>`
+  +sec('停機',li(x.stop.map(z=>`<b class="num">${E(z[0])}</b><small>${E(z[1])}</small>`)))
+  +sec('斷電',li(x.pw.map(z=>{const u=lk(z[2]);return u?`<button class="rw"${u}><span><b>${E(z[0])}</b><small>${E(z[1])}</small></span>${GO}</button>`:`<b>${E(z[0])}</b><small>${E(z[1])}</small>`})))
+  +`<h2><span class="cl">要關 ${x.close.length}</span></h2>${pcls(no(x.close))}${x.note.map(t=>`<p class="mut">${E(t)}</p>`).join('')}`
+  +`<h2>${E(x.ot)}${x.open.length?`<span class="op">要開 ${x.open.length}</span>`:''}</h2>${x.open.length?`<ul>${x.open.map(z=>`<li>${pbtn(z[0],z[1],'開','op',z[2])}</li>`).join('')}</ul>`:''}<p>${E(x.on)}</p>`
+  +sec('洩壓、洩放、透氣',ps(x.vent))+sec('受影響的下游',ps(x.eff))
+  +`<div class="warn path-w path-ms"><b>圖面沒有，要現場確認</b>${ps(x.miss)}</div>`+sec('手冊出處',li(x.src.map(E)))+PF+'</p>';
+  const go=c=>pathPid(x.no,{E:[...x.s,...x.d],s:x.s.map((_,i)=>i),d:x.d.map((_,i)=>i+x.s.length),t:x.t,o:x.open.map(z=>z[0]),q:x.keep,c:x.close.map(z=>z[0]),l:['隔離範圍',x.d.length?'替代路徑':'']},c);
+  $('pg').onclick=()=>go();m.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>b.dataset.pn&&b.dataset.pn!==x.no?PK[b.dataset.pn]?openPid(b.dataset.pn,BY.get(b.dataset.pv)||[b.dataset.pv]):note('要先匯入 PID 圖檔。'):go(b.dataset.pv));
+}
+
+// ---- 在 PID 上標示。沿用看圖程式的路徑標示，只換掉圖例文字 ----
+async function pathPid(no,t,c){
+  if(!PK[no])return note('要先匯入 PID 圖檔。');await openPid(no,null);if(!V)return;
+  const here=a=>a.filter(z=>V.h.H.some(s=>s[0]===z));V.rt={E:t.E,s:t.s,d:t.d,t:t.t,o:new Set(here(t.o)),q:new Set(here(t.q)),c:new Set(here(t.c))};$('vn').textContent=t.t;
+  if(c&&V.h.H.some(s=>s[0]===c))return select(c,1);
+  select(null);const i=(k,s)=>`<i style="--k:${k}"></i>${s}`,off=[...t.o,...t.q,...t.c].filter(z=>!V.h.H.some(s=>s[0]===z)),r=V.rt;
+  $('vb').innerHTML=`<p style="margin:0">${c?`${E(c)} 沒有標在這張圖上。<br>`:''}<span class="lg">${i('#1464ff',t.l[0])}</span>${t.l[1]?`<span class="lg">${i('#00a046',t.l[1])}</span>`:''}<br>${r.o.size?`<span class="lg sq">${i('#0a7a35','要開 '+r.o.size)}</span>`:''}<span class="lg sq">${i('#d00000','要關 '+r.c.size)}</span>${r.q.size?`<span class="lg sq">${i('#b87800','保持開啟 '+r.q.size)}</span>`:''}${off.length?`<br>在別張圖上：${off.map(E).join('、')}`:''}</p>`;
+  const p=[...t.s,...t.d].flatMap(j=>t.E[j]),X=p.map(a=>a[0]),Y=p.map(a=>a[1]),x0=Math.min(...X)-140,y0=Math.min(...Y)-140,x1=Math.max(...X)+140,y1=Math.max(...Y)+140,H=V.Hh-V.top-$('vb').offsetHeight;
+  V.z=Math.min(V.W/(x1-x0),H/(y1-y0));V.x=V.W/2-(x0+x1)/2*V.z;V.y=V.top+H/2-(y0+y1)/2*V.z;draw();
+}
+const pathCard=x=>{const z=pd()&&pd().iso.find(z=>z.eq===x[0]);return z?sec('保養隔離',li([`<button class="rw" data-u="path/iso/${z.id}"><span><b>${E(z.t)}</b><small>要停、要關、要開的項目</small></span>${GO}</button>`])):''};
+mod({id:'path',dept:'機艙',tools:[{id:'lo',name:'LO 駁運路徑',desc:'選來源和目的，看要開、要關的閥',icon:'<path d="M12 3c3.5 4.5 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0C6.500 10.300 8.500 7.500 12 3z"/><path d="M9.500 13.500h5m-2-2 2 2-2 2"/>',ready:()=>!!pd(),view:pathLo},{id:'iso',name:'設備隔離',desc:'選要保養的設備，看停機、斷電和要關的閥',icon:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.500v2"/>',ready:()=>!!pd(),view:pathIso}],card:pathCard});
+</script>
+<script>
+// 操作步驟：內容在 d.M.proc，由 proc_build.py 產生。[[編碼|文字]] 連卡片，[[?文字]] 沒有本船編碼
+const prD=()=>d.M&&d.M.proc,PRW={D:'危險',W:'警告',I:'重要',N:'安全'};
+const prT=t=>E(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[\[(\?)?([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,u,c,n)=>u||!BY.has(c)?`<span class="proc-u">${n?n+' ':''}${c}</span>`:`<button class="proc-c" data-c="${c}">${n?n+' ':''}<span class="num">${c}</span></button>`);
+const prP=(p,g)=>`<div class="proc-p"><b>PDF p.${g.join('、')}</b><span>${E(p.f)}</span></div>`,prW=(p,a)=>(a||[]).map(w=>`<div class="warn proc-w proc-${w[0]}"><b>${PRW[w[0]]}</b><div>${prT(w[1])}${prP(p,w[2])}</div></div>`).join('');
+const prS={
+  s:(p,i,n)=>`<b class="proc-n">${n+1}</b><div>${prT(i[0])}${prP(p,i[1])}</div>`,
+  c:(p,i)=>`<i class="proc-k"></i><div>${prT(i[0])}${prP(p,i[1])}</div>`,
+  n:(p,i)=>`<div>${E(i[0])}${i[3]?' · '+prT(`[[${i[3]}]]`):''}<b class="proc-v">${E(i[1])}</b>${prP(p,i[2])}</div>`};
+prS.t=prS.c;
+const prRow=p=>`<button class="rw" data-u="proc/steps/${p.id}"><span><b>${E(p.t)}</b><small>${E(p.s)}</small></span>${GO}</button>`;
+function procView(){
+  const id=String(st.a).split('/')[2],p=prD().P.find(p=>p.id===id);
+  if(!p)return void(m.innerHTML=li(prD().P.map(prRow))+'<p class="mut">從 manual 整理的重點，不能取代船上程序和正式 manual。</p>');
+  title(p.t);
+  m.innerHTML=`<h1>${E(p.t)}</h1><p class="mut">${E(p.s)}</p><div class="warn"><b>以船上程序和正式 manual 為準。</b>這是從 manual 整理的重點，尚未經現場驗證。</div>`
+  +`<div class="chips">${p.S.map((s,i)=>`<button data-pr="${i}">${E(s.h)}</button>`).join('')}</div><h2>安全警告</h2>${prW(p,p.w)}<p class="mut"><span class="proc-c">底線</span>：點開編碼卡片。<span class="proc-u">虛線</span>：廠家標示，沒有本船編碼。</p>`
+  +p.S.map((s,i)=>`<h2 class="proc-h" id="pr${i}">${E(s.h)}</h2>${prW(p,s.w)}`
+    +(s.k==='f'?s.i.map(z=>`<details class="proc-f"><summary>${E(z[0])}</summary><div>${prT(z[1])}${prP(p,z[2])}</div></details>`).join(''):`<ul class="proc-l">${s.i.map((z,n)=>`<li>${prS[s.k](p,z,n)}</li>`).join('')}</ul>`)
+    +(s.m?`<p class="mut">${prT(s.m)}</p>`:'')).join('')
+  +`<p class="mut" style="margin-top:24px">來源：${E(p.f)}，共 ${p.n} 頁。頁碼是 PDF 頁碼，不是紙本頁碼。編碼對照依 PID。</p>`;
+  m.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>$('pr'+b.dataset.pr).scrollIntoView());
+}
+mod({id:'proc',dept:'機艙',tools:[{id:'steps',name:'操作步驟',desc:'從 manual 整理的步驟、正常數值和異常處理',icon:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.500 6 1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/>',ready:()=>!!prD(),view:procView}],
+  card:x=>{const a=prD()?prD().P.filter(p=>p.eq.includes(x[0])):[];return a.length?sec('操作步驟',li(a.map(prRow))):''},
+  search:t=>{const w=t.toLowerCase().split(/\s+/),a=prD()&&/\D{2}/.test(t)?prD().P.filter(p=>w.every(k=>(p.kw+' '+p.t).toLowerCase().includes(k))):[];return a.length?sec('操作步驟',li(a.map(prRow))):''}});
 </script>
 <script>boot()</script>
 </body></html>
