@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>查編碼</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="查編碼測試">
+<meta name="theme-color" content="#0b3b4a"><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#edf1f2;--ink:#0e1f25;--mut:#50636b;--line:#cfd9dc;--card:#fff;--bar:#0b3b4a;--acc:#0b5f76;--sel:#dbe9ed;--plate:#fdfefe;--pink:#0e1f25;--open:#0a7a35;--shut:#c01818;--hold:#8a5a00;--amb:#ffb000;--sheen:#ffffff;
+--num:"DIN Alternate","Roboto Condensed",sans-serif-condensed,"Arial Narrow",ui-monospace,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1418;--ink:#e6eff2;--mut:#98abb3;--line:#24363d;--card:#111f25;--bar:#0a2933;--acc:#74c9e2;--sel:#17323b;--plate:#0c0e0f;--pink:#f3f6f7;--open:#5fd08a;--shut:#ff8a80;--hold:#f0b94a;--sheen:#2a3a41;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1418;--ink:#e6eff2;--mut:#98abb3;--line:#24363d;--card:#111f25;--bar:#0a2933;--acc:#74c9e2;--sel:#17323b;--plate:#0c0e0f;--pink:#f3f6f7;--open:#5fd08a;--shut:#ff8a80;--hold:#f0b94a;--sheen:#2a3a41;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"PingFang TC","Noto Sans TC",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* 頂列 */
+header{position:sticky;top:0;z-index:3;background:var(--bar);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px}
+.row{display:flex;align-items:center;gap:8px;max-width:720px;margin:auto;min-height:52px}
+.sb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 12px;border-radius:12px;background:#fff;color:#4f626a}
+.sb:focus-within{box-shadow:0 0 0 3px var(--amb)}
+.sb input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#0e1f25;font:700 24px var(--num);letter-spacing:.02em}.sb input::placeholder{color:#64767d;font:400 18px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:0}
+header button{height:48px;min-width:48px;padding:0 10px;border:0;border-radius:12px;background:none;display:grid;place-items:center}header button:active{background:#ffffff22}header :focus-visible{outline-color:var(--amb)}
+#ht b{flex:1;min-width:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hb{margin-left:-10px}#hs{margin-right:-10px}#hs.on svg{fill:var(--amb);stroke:var(--amb)}
+#ht.root #hb{display:none}
+.tag{flex:none;align-self:center;background:var(--amb);color:#2a1c00;font-weight:700;font-size:13px;line-height:22px;padding:0 8px;border-radius:5px}
+[hidden]{display:none!important}
+/* 版面 */
+main{max-width:720px;margin:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 104px)}
+h1{font-size:25px;line-height:1.25;margin:0;text-wrap:balance}h2{font-size:15px;font-weight:600;color:var(--mut);margin:28px 0 8px;display:flex;align-items:baseline;gap:8px}h2 .r{margin-left:auto}h2+.mut{margin-top:-4px}
+main>h2:first-child{margin-top:4px}p{margin:12px 0}.mut{color:var(--mut);font-size:15px}.code,.num{font-family:var(--num);font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}
+.link{border:0;background:none;color:var(--acc);padding:6px 0;font-size:15px;font-weight:600;cursor:pointer}
+/* 介質色 */
+.b-sw{--c:#1d8a4b}.b-fw{--c:#1f6fd0}.b-fuel{--c:#8b5a2b}.b-oil{--c:#e8770e}.b-waste{--c:#1c2022}.b-fire{--c:#d3202a}.b-air{--c:#8d979c}.b-chem{--c:#7a4bc2}.b-vent{--c:#fff}.b-none{--c:var(--sel)}
+.band{flex:none;width:8px;align-self:stretch;border-radius:3px;background:var(--c,var(--sel));box-shadow:inset 0 0 0 1px #7f8f9688}
+/* 清單 */
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li{padding:11px 14px;overflow-wrap:anywhere}li+li{border-top:1px solid var(--line)}li b{display:block;font-weight:600}li b.num{font-size:20px;line-height:1.25;font-weight:700}li small{display:block;color:var(--mut);font-size:14.5px;line-height:1.4}
+li:has(>.rw){padding:0}.rw{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 14px 10px 10px;cursor:pointer}.rw:active{background:var(--sel)}.rw:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.rw>span{flex:1;min-width:0}.rw>svg{width:18px;height:18px;color:var(--mut)}@media(hover:hover){.rw:hover{background:var(--sel)}}
+.fil{width:100%;height:46px;margin-bottom:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-size:15px}.chips button[aria-pressed=true]{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:600}
+/* 銘牌 */
+.plate{position:relative;background:linear-gradient(var(--sheen),var(--plate) 45%);color:var(--pink);border:1px solid var(--line);border-radius:10px;padding:18px 30px 12px;margin-bottom:16px;box-shadow:0 1px 0 var(--sheen) inset,0 2px 7px #0a1f2822;overflow:hidden}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 3px #0009}.plate::before{left:10px}.plate::after{right:10px}
+.plate .top{position:absolute;inset:0 0 auto;height:7px;background:var(--c);box-shadow:inset 0 -1px 0 #7f8f9688}
+.seg{display:flex;justify-content:center;font:700 clamp(30px,10.6vw,52px)/1.05 var(--num);letter-spacing:.02em}.seg.s{font-size:clamp(22px,7vw,36px)}
+.seg span{display:flex;flex-direction:column;align-items:center}.seg i{margin-top:6px;padding-top:4px;border-top:2px solid var(--c);font:500 13px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:0;white-space:nowrap;align-self:stretch;text-align:center;color:var(--mut)}
+.b-vent .seg i,.b-none .seg i{border-color:var(--line)}.seg em{font-style:normal;padding:0 .06em}.seg .gp{margin-left:5px}
+/* 主資料 */
+.sysl{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}.sysl small{color:var(--mut);font-size:14.5px;line-height:1.45;display:block}.sysl h1{display:inline}.sysl svg{width:20px;height:20px;color:var(--acc);vertical-align:-3px;margin-left:4px}.sysl:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:16px 0 0}dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}dd .link{padding:0;font:700 18px var(--num)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 20px;border:1px solid transparent;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}.btn.alt{background:none;border-color:var(--acc);color:var(--acc)}.btn:disabled{opacity:.45}.btn:active{filter:brightness(.9)}
+:root[data-theme=dark] .btn:not(.alt){color:#06181e}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.alt){color:#06181e}}
+.act{margin:18px 0 0}
+details{margin-top:12px}summary{padding:11px 0;color:var(--acc);font-weight:600;cursor:pointer}
+.sp{margin:0;border-top:1px solid var(--line)}dl+.sp{margin-top:16px}.sp summary{color:var(--ink)}.sp summary small{font-weight:400;font-size:15px;color:var(--mut);margin-left:10px}.in{margin:0 0 14px 18px;font-size:16px}.in dt{max-width:7em}
+.warn{border:1px solid var(--line);border-left:5px solid var(--amb);border-radius:10px;padding:12px 14px;background:var(--card);margin-bottom:16px}
+.stats{display:flex;gap:22px;margin:16px 0 0}.stats div{color:var(--mut);font-size:14px;line-height:1.3}.stats b{display:block;font:700 28px/1.1 var(--num);color:var(--ink)}
+.seg3{display:flex;background:var(--sel);border-radius:12px;padding:3px;margin-bottom:12px}.seg3 button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;font-size:15px;cursor:pointer}.seg3 button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}.leg span{display:flex;gap:10px;align-items:center;min-height:26px;font-size:15.5px}
+.tool .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--bar);color:var(--amb)}
+/* 主選單 */
+#tabs{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(env(safe-area-inset-bottom) + 4px)}
+#tabs button{flex:1;max-width:140px;min-height:54px;border:0;border-radius:12px;background:none;color:var(--mut);font-size:12.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+#tabs button svg{padding:2px 0;width:52px;height:30px;border-radius:15px}#tabs [aria-current]{color:var(--ink);font-weight:700}#tabs [aria-current] svg{background:var(--bar);color:var(--amb)}
+body.nodata #tabs,body.kb #tabs{display:none}
+@media(min-width:900px){#tabs{top:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:8px;border:0;border-right:1px solid var(--line);padding:76px 8px}#tabs button{flex:none;min-height:66px}body:not(.nodata) header,body:not(.nodata) main{margin-left:96px;max-width:none}body:not(.nodata) main>*{max-width:720px;margin-left:auto;margin-right:auto}main{padding-bottom:48px}}
+/* 看圖 */
+#v{position:fixed;inset:0;z-index:9;background:#fff;color:#0e1f25;display:none}#v.on{display:block}body.pid{overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.vt{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px;background:#0b3b4a;color:#fff}
+.vt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt button{height:46px;min-width:58px;border:1px solid #ffffff55;border-radius:12px;background:none;color:#fff;font-size:16px}
+.vb{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -2px 16px #0a1f2833;padding:14px 18px calc(env(safe-area-inset-bottom) + 14px)}.vb .code{font-size:23px;line-height:1.2}
+.vb p{margin:2px 0 8px;font-size:15px;color:#50636b}.vb .bs{display:flex;gap:8px;margin-top:10px}.vb button{flex:1;min-height:48px;border:1px solid #0b5f76;border-radius:12px;background:none;color:#0b5f76;font-size:16px}.vb button.m{background:#0b3b4a;color:#fff}
+.lg{display:inline-flex;align-items:center;gap:7px;margin-right:16px;color:#0e1f25;font-weight:600}.lg i{width:22px;height:6px;border-radius:3px;background:var(--k)}.lg.sq i{width:18px;height:14px;background:none;border:3px solid var(--k)}
+@media(prefers-reduced-motion:no-preference){main.fx>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
+.ends{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;margin:4px 0 14px}.ends button{min-height:76px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:14px;color:var(--mut);line-height:1.25;cursor:pointer}.ends b{display:block;font:700 27px/1.15 var(--num);color:var(--ink)}.ends [aria-pressed=true]{border-color:var(--acc);background:var(--sel)}.ends svg{justify-self:center;color:var(--mut)}
+.tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}.tks button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:700 21px/1.1 var(--num);cursor:pointer;padding:4px}.tks small{display:block;font:500 11.5px/1.2 -apple-system,"PingFang TC",sans-serif;color:var(--mut)}.tks .off{opacity:.42}.tks .a{background:#1464ff;border-color:#1464ff;color:#fff}.tks .z{background:#0a7a35;border-color:#0a7a35;color:#fff}.tks .a small,.tks .z small{color:#fff}
+.tkh{font-size:14px;color:var(--mut);margin:12px 0 6px}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:14px}.opt label{font-size:14.5px;color:var(--mut)}.opt select{display:block;width:100%;height:50px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px inherit}
+.flow{background:none;border:0;border-radius:0;overflow:visible}.flow li{position:relative;border:0!important;padding:0 0 0 46px}.flow li::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:8px;background:var(--k)}.flow li:first-child::before{top:50%}.flow li:last-child::before{bottom:50%}
+.flow .nd{padding-left:4px;display:flex;align-items:center;min-height:54px;font-weight:700;font-size:18px}.flow .nd::before{content:"";position:absolute;left:7px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:7px;background:var(--bg);border:4px solid var(--k)}.flow .pu .nd::before{border-radius:50%}.flow .pu::before{background:linear-gradient(#1464ff 50%,#0a9a48 50%)}
+.flow .rw{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:4px 0;min-height:58px;padding:8px 12px}.gl{position:absolute;left:3px;top:50%;margin-top:-13px;width:34px;height:26px;background:var(--bg);display:grid;place-items:center;border-radius:5px}.gl svg{width:32px;height:24px;stroke-width:2}
+.st{flex:none;font-weight:700;font-size:15px}.op{color:var(--open)}.cl{color:var(--shut)}.ho{color:var(--hold)}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:none;border:0;overflow:visible}.cls li{border:1px solid var(--line)!important;border-radius:12px;background:var(--card);overflow:hidden}.cls .rw{height:100%;padding:8px 10px;gap:8px}.cls b.num{font-size:17.5px}.cls small{font-size:13px}.cls .rw>svg{width:26px;height:20px;color:var(--shut)}
+</style></head><body>
+<header id="hd">
+<div class="row" id="hf"><label class="sb"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="編碼、名稱或艙號" aria-label="輸入編碼、名稱或艙號"></label><button id="cl">清除</button></div>
+<div class="row" id="ht"><button id="hb" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><b id="hn"></b><button id="hs" aria-label="加入常用"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></div>
+</header>
+<input type="file" id="f" multiple hidden>
+<main id="m" aria-live="polite">載入中…</main>
+<nav id="tabs" aria-label="主選單"></nav>
+<div id="v" role="dialog" aria-label="PID 圖"><canvas id="cv"></canvas><div class="vt"><button id="vx">關閉</button><b id="vn"></b></div><div class="vb" id="vb"></div></div>
+<script>
+// 共用核心：資料、導覽、查詢、匯入。各部門功能放 src/modules/，用 mod() 登記
+// 測試版放在 …-dev/ 路徑，資料庫與快取都和正式版分開
+const DEV=typeof location!=='undefined'&&/-dev\//.test(location.pathname);
+const $=i=>document.getElementById(i),m=$('m'),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND=['管件（閥、濾器、軟管等）','管線','設備','艙櫃液位感測器','艙櫃液位／溫度開關','設備內部元件（廠家編號）'],BASIS={'清單':'manual 清單列在此系統','泵浦':'含此系統的泵浦','相關':'相關設備的 manual','缺檔':'清單有列，但資料夾內找不到檔案'};
+const MED={sw:'海水',fw:'淡水',fuel:'燃油',oil:'滑油與其他油',waste:'廢液、排氣',fire:'消防',air:'壓縮空氣',chem:'化學品',vent:'通風'};
+const q=$('q');
+let d,N,BY,last='',ready='',PK={},cur=null,busy=0,st={v:'find',a:'',n:0},after=null;
+const LS={k:DEV?'cfdev.':'cf.',get(k,v){try{return JSON.parse(localStorage.getItem(LS.k+k))??v}catch(_){return v}},set(k,v){try{localStorage.setItem(LS.k+k,JSON.stringify(v))}catch(_){}}};
+const sf=x=>x[9]&&x[9].sfi||x[0].slice(0,3),bc=s=>'b-'+(d.K&&MED[d.K[s]]?d.K[s]:'none');
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,GO=svg('<path d="m9 5 7 7-7 7"/>');
+const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const note=t=>{m.insertAdjacentHTML('afterbegin',`<div class="warn">${t}</div>`);scrollTo(0,0)};
+
+// ---- 部門模組：mod({id,dept,tools:[{id,name,desc,icon,ready(),view()}],card(x),search(t)}) ----
+const DEPT=['機艙','電機','甲板'],MODS=[],mod=o=>MODS.push(o),safe=(f,z)=>{try{return f()}catch(e){console.error(e);return z}};
+const toolsOf=o=>(o.tools||[]).filter(t=>safe(()=>!t.ready||t.ready(),false));
+
+// ---- 導覽 ----
+const TABS=[['find','查詢','<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'],['sys','系統','<path d="M12 4v5M5 20v-5h14v5M12 9v6"/><rect x="9" y="3" width="6" height="5" rx="1"/>'],['dwg','圖面','<path d="M4 5h16v14H4zM4 15h16M8 11h3m2 0h3"/><path d="m11 9 2 4V9l-2 4z"/>'],['tool','工具','<path d="M4 7v10l8-5zM20 7v10l-8-5zM12 12V5M9 5h6"/>'],['more','更多','<path d="M5 7h14M5 12h14M5 17h14"/>']];
+const ROOT={find:'查詢',sys:'系統',dwg:'圖面',tool:'工具',more:'更多'};
+function keep(){st.y=scrollY;if(st.v==='find')st.a=q.value;history.replaceState(st,'')}
+function nav(v,a){keep();st={v,a:a==null?'':a,n:st.n+1,t:ROOT[v]?v:st.t||'find'};history.pushState(st,'');render();scrollTo(0,0)}
+function back(){st.n?history.back():(st={v:'find',a:'',n:0},history.replaceState(st,''),render())}
+function render(){
+  if(!d)return;const v=st.v,t=st.t||v;cur=null;$('hf').hidden=v!=='find';$('ht').hidden=v==='find';$('ht').className='row'+(ROOT[v]?' root':'');$('hs').hidden=v!=='item'&&v!=='sfi';$('hn').textContent=ROOT[v]||'';
+  $('tabs').innerHTML=TABS.map(b=>`<button data-tab="${b[0]}"${b[0]===t?' aria-current="page"':''}>${svg(b[2])}${b[1]}</button>`).join('');
+  if(v==='find'){q.value=st.a;go(1)}else VIEW[v](st.a);star();m.classList.remove('fx');void m.offsetWidth;m.classList.add('fx');
+}
+const title=t=>{$('hn').textContent=t};
+const VIEW={item:c=>{const x=BY.get(c);if(!x)return void(m.innerHTML=`<div class="warn">現在的資料檔沒有 ${E(c)}。</div>`);title(d.S[sf(x)][0]);card(x);seen(c)},sfi:s=>{title(d.S[s][0]);m.innerHTML=sysPage(s)},sys:sysList,dwg:dwgList,tool:toolList,more,
+  use:a=>{const [i,k]=a.split('/'),o=MODS.find(o=>o.id===i),t=o&&toolsOf(o).find(t=>t.id===k);if(!t)return void(m.innerHTML='<div class="warn">這個工具需要較新的資料檔。</div>');title(t.name);safe(()=>(t.view(m),1),0)||note('這個工具發生錯誤。其他功能不受影響。')}};
+
+// ---- 常用與最近（只存在這支裝置）----
+const favs=()=>LS.get('fav',[]).filter(c=>BY.has(c)||d.S[c]);
+function star(){$('hs').className=LS.get('fav',[]).includes(st.a)?'on':'';$('hs').ariaLabel=$('hs').className?'從常用移除':'加入常用'}
+let sq=0;function seen(c){clearTimeout(sq);LS.set('rec',[c,...LS.get('rec',[]).filter(x=>x!==c)].slice(0,12))}
+
+// ---- 卡片 ----
+const dwg=(i,s)=>dw(...d.D[i]);
+function dw(n,t){const s=n.slice(8,11),b=`<i class="band ${bc(s)}"></i><span><b>${E(t||n)}</b><small class="num">${E(n)}</small></span>`;return PK[n]?`<button class="rw" data-p="${E(n)}">${b}${GO}</button>`:`<div class="rw" style="cursor:default">${b}</div>`}
+const row=c=>{const x=BY.get(c);if(!x)return sysRow(c);const s=sf(x);return `<button class="rw" data-c="${E(c)}"><i class="band ${bc(s)}"></i><span><b class="num">${E(c)}</b><small>${E(d.S[s][0])}${x[2]?' · '+E(x[2]):''}${x[5]?' · DN '+E(x[5]):''}</small></span>${GO}</button>`};
+const sysRow=s=>`<button class="rw" data-s="${s}"><i class="band ${bc(s)}"></i><b class="num" style="font-size:22px;min-width:42px">${s}</b><span><b>${E(d.S[s][0])}</b></span>${GO}</button>`;
+const sec=(t,h)=>`<h2>${t}</h2>${h}`,more60=a=>li(a.slice(0,60).map(x=>row(x[0])));
+function plate(x){
+  const c=x[0],s=sf(x);let r=/^(\d{3})\.(\d{5})(\d)$/.exec(c),p;
+  if(x[1]===0&&r)p=[[r[1],'系統'],'.',[r[2],'管線'],[r[3],`第 ${r[3]} 件`,'gp']];
+  else if(x[1]===1&&(r=/^(\d{3})-(\d{5})-(\d+)$/.exec(c)))p=[[r[1],'系統'],'-',[r[2],'管線'],'-',[r[3],'管徑']];
+  else if(x[1]===2&&(r=/^(\d{3})\.(\d{5})\.(\d+)$/.exec(c)))p=[[r[1],'系統'],'.',[r[2],'項目'],'.',[r[3],'序號']];
+  return `<div class="plate ${bc(s)}" data-code="${E(c)}" aria-label="${E(c)}"><div class="top"></div>${p?`<div class="seg">${p.map(a=>typeof a==='string'?`<em>${a}</em>`:`<span class="${a[2]||''}">${a[0]}<i>${a[1]}</i></span>`).join('')}</div>`:`<div class="seg s code">${E(c)}</div>`}</div>`;
+}
+const zh=t=>t.replace(/ [A-Z].*/,'');
+function mans(s,pumps){const a=(pumps||[]).map(f=>`<b>${E(f)}</b><small>這台的 data sheet，在「${E(d.pg)}」的「17 Data Sheets」</small>`).concat(d.S[s][2].map(x=>`<b>${E(x[0])}</b><small>${BASIS[x[1]]}</small>`));return sec('Manuals',a.length?li(a):'<p class="mut">manual 資料夾內沒有這個系統的專屬 manual。</p>')}
+const fold=(t,h,o)=>`<details${o?' open':''}><summary>${t}</summary>${h}</details>`;
+const comps=s=>{const u=d.S[s][5];return u.length?fold(`此系統的 UniSea component（${u.length}）`,li(u.map(c=>`<b>${E(c[1])}</b><small class="num">${E(c[0])}</small>`))):''};
+function card(x,typed){
+  cur=x;const s=sf(x),S=d.S[s],own=x[7],pid=own.filter(i=>d.D[i][2]),oth=own.filter(i=>!d.D[i][2]),same=S[1].filter(i=>!own.includes(i)),see=pid.filter(i=>PK[d.D[i][0]]);
+  const R=[['名稱',x[2]],['類別',KIND[x[1]]],['管線',x[4],x[4]&&x[4].split(' / ').map(l=>BY.has(l)?`<button class="link" data-c="${E(l)}">${E(l)}</button>`:E(l)).join(' / ')],['位置',x[3]]].concat(x[9]?x[9].rows:[]).filter(r=>r[1]);
+  const on=x[1]===1?d.X.filter(r=>r[4]&&r[4].split(' / ').includes(x[0])):[];
+  m.innerHTML=(typed?`<div style="display:flex;justify-content:flex-end;margin:-8px 0 4px"><button class="link" data-fav="${E(x[0])}">${LS.get('fav',[]).includes(x[0])?'★ 已加入常用':'☆ 加入常用'}</button></div>`:'')+plate(x)
+  +`<button class="sysl" data-s="${s}"><h1>${E(S[0])}</h1>${GO}<small>${E(zh(S[3]))} › ${s.slice(0,2)} ${E(zh(S[4]))}</small></button>`
+  +`<dl>${R.map(r=>`<dt>${r[0]}</dt><dd>${r[2]||E(r[1])}</dd>`).join('')}</dl>`
+  +(x[1]===5?'<p class="mut">這是設備廠家的編號，不是 SFI。</p>':'')+(x[1]===3?'<p class="mut">接線盒標籤印 823，圖面與 IO List 用 822，指同一支感測器。</p>':'')
+  +(see.length===1?`<p class="act"><button class="btn" data-p="${E(d.D[see[0]][0])}">${svg(TABS[2][2])}在 PID 上看</button></p>`:'')
+  +MODS.map(o=>o.card?safe(()=>o.card(x),'')||'':'').join('')
+  +(x[6].length?'<div style="margin-top:18px">'+[...new Set(x[6])].map(pipeRow).join('')+'</div>':'')
+  +(on.length?sec(`這條管線上的管件（${on.length}）`,more60(on)):'')
+  +sec('出現在這些 PID／系統圖',pid.length?li(pid.map(i=>dwg(i))):'<p class="mut">這個編碼沒有標在 PID 上。</p>')
+  +(same.length?fold(`同系統的其他 PID（${same.length}）`,li(same.map(i=>dwg(i))),!pid.length):'')+(oth.length?fold(`其他圖面（${oth.length}）`,li(oth.map(i=>dwg(i)))):'')
+  +mans(s,x[8])+comps(s);
+}
+let ck=-1;
+function sysPage(s){
+  const S=d.S[s],a=d.X.filter(x=>sf(x)===s),k=[...new Set(a.map(x=>x[1]))].sort((p,r)=>(p===2?-1:p)-(r===2?-1:r));if(!k.includes(ck))ck=-1;const b=ck<0?a:a.filter(x=>x[1]===ck),SH=['管件','管線','設備','液位感測器','開關','內部元件'];
+  return `<div class="plate ${bc(s)}"><div class="top"></div><div class="seg"><span>${s}<i>${d.K&&MED[d.K[s]]||'系統'}</i></span></div></div><h1>${E(S[0])}</h1><small class="mut">${E(zh(S[3]))} › ${s.slice(0,2)} ${E(zh(S[4]))}</small>`
+  +sec('PID／系統圖',S[1].length?li(S[1].map(i=>dwg(i))):'<p class="mut">沒有這個系統的 PID。</p>')+mans(s)+comps(s)
+  +(a.length?sec(`編碼（${a.length}）`,(k.length>1?`<div class="chips">${[-1,...k].map(i=>`<button data-k="${i}" data-ks="${s}" aria-pressed="${i===ck}">${i<0?'全部':SH[i]+' '+a.filter(x=>x[1]===i).length}</button>`).join('')}</div>`:'')+more60(b)+(b.length>60?`<p class="mut">只列前 60 筆。輸入 ${s} 後面的數字可縮小範圍。</p>`:'')):'');
+}
+
+// ---- 查詢 ----
+function list(a,head){cur=null;m.innerHTML=(head||'')+(a.length?`<h2>${a.length>60?'前 60 筆，共 ':''}${a.length} 筆</h2>`+more60(a):'')}
+function home(){
+  const f=favs(),r=LS.get('rec',[]).filter(c=>BY.has(c)&&!f.includes(c)).slice(0,8),ex=[0,2,3].map(k=>d.X.find(x=>x[1]===k&&(k?x[2]:x[3]))).filter(Boolean);
+  m.innerHTML=(f.length?sec('常用',li(f.map(row))):'')+(r.length?sec('最近查過<button class="link r" data-act="clr">清除紀錄</button>',li(r.map(row))):'')
+  +(!f.length&&!r.length?`<h1 style="margin-top:8px">輸入銘牌上的編碼</h1><p>點和橫線可省略。只打前三碼會看到整個系統，也可以打英文名稱或艙號，例如 bilge pump、TK 1A。</p>`+sec('看看範例',li(ex.map(x=>row(x[0])))):'')
+  +`<p class="mut" style="margin-top:24px">只供辨識。隔離或操作閥件前，以正式圖面與現場確認為準。</p><p class="mut">資料日期 ${d.built}${ready}</p>`;
+}
+function go(force){
+  if(!d)return;const t=q.value.trim();if(t===last&&!force)return;last=t;cur=null;clearTimeout(sq);if(!t)return home();
+  hits(t);if(cur){const c=cur[0];sq=setTimeout(()=>seen(c),1500)}
+  for(const o of MODS)if(o.search){const h=safe(()=>o.search(t),'');if(h)m.insertAdjacentHTML('beforeend',h)}
+}
+function hits(t){
+  const e=d.X.find(x=>x[0].toLowerCase()===t.toLowerCase());if(e)return card(e,1);
+  const k=tank(/^82[23][\s._-]?\d{3}([\s._-]?\d){0,2}$/.test(t)&&!d.X.some(x=>!x[9]&&x[10].startsWith(t.replace(/\D/g,'')))?t.replace(/\D/g,'').replace(/^82[23](\d{3})(\d?).*/,(_,a,b)=>'823_TK'+a+(b?'_'+b:'')):/^0\d\d$/.test(t)?'TK'+t:t);
+  if(k&&k.length)return k.length===1?card(k[0],1):list(k,`<p class="mut">與「${E(t)}」相關的艙櫃編碼</p>`);
+  if(/[a-z]/i.test(t)){
+    const w=t.toLowerCase().split(/\s+/),rank=x=>x[1]===2?0:1,re=w.map(k=>new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+    let a=d.X.filter((x,i)=>re.every(r=>r.test(N[i])));if(!a.length)a=d.X.filter((x,i)=>w.every(k=>N[i].includes(k)));a.sort((p,r)=>rank(p)-rank(r));
+    const y=Object.keys(d.S).filter(s=>w.every(k=>d.S[s][0].toLowerCase().includes(k)));
+    return list(a,(y.length?sec('系統',li(y.map(sysRow))):'')+(a.length?'':`<p class="mut">找不到名稱或系統含「${E(t)}」的編碼。</p>`));
+  }
+  const n=t.replace(/\D/g,'');if(!n){m.innerHTML='<p>請輸入數字編碼或英文名稱。</p>';return}
+  const ex=d.X.filter(x=>x[10]===n);if(ex.length===1)return card(ex[0],1);
+  const pre=ex.length?ex:d.X.filter(x=>x[10].startsWith(n)),s=n.slice(0,3),S=d.S[s];
+  if(n.length===3&&S){m.innerHTML=sysPage(s);return}
+  if(pre.length)return pre.length===1?card(pre[0],1):list(pre,S&&n.length>3?li([sysRow(s)]):'');
+  const inc=n.length>3?d.X.filter(x=>x[10].includes(n)):[];
+  if(inc.length)return list(inc,'<p class="mut">沒有以此開頭的編碼，以下編碼中間含有這串數字。</p>');
+  if(S){m.innerHTML=`<div class="warn">索引裡沒有 <span class="code">${E(t)}</span>。前三碼 ${s} 屬於下面這個系統，請核對編碼有沒有打錯。</div>`+sysPage(s);return}
+  m.innerHTML=`<div class="warn">查不到 <span class="code">${E(t)}</span>，前三碼也不是已知的系統。</div>`;
+}
+
+// ---- 系統、圖面、工具、更多 ----
+let sg='',sw='';
+function sysList(){
+  const g=[...new Set(Object.values(d.S).map(v=>v[3]))].map(t=>[Object.keys(d.S).find(s=>d.S[s][3]===t)[0],t]).sort();
+  m.innerHTML=`<input class="fil" id="sf" placeholder="篩選系統名稱或號碼" aria-label="篩選系統" value="${E(sw)}"><div class="chips"><button data-g="" aria-pressed="${!sg}">全部</button>${g.map(x=>`<button data-g="${x[0]}" aria-pressed="${sg===x[0]}">${x[0]} ${E(zh(x[1]))}</button>`).join('')}</div><div id="sl"></div>`;
+  const f=()=>{const w=sw.toLowerCase(),k=Object.keys(d.S).filter(s=>(!sg||s[0]===sg)&&(!w||(s+' '+d.S[s][0]+' '+d.S[s][4]).toLowerCase().includes(w))).sort(),u=[...new Set(k.map(s=>s.slice(0,2)))];$('sl').innerHTML=u.length?u.map(p=>{const a=k.filter(s=>s.startsWith(p));return sec(`<span class="num">${p}</span>${E(zh(d.S[a[0]][4]))}`,li(a.map(sysRow)))}).join(''):'<p class="mut">沒有符合的系統。</p>'};
+  $('sf').oninput=e=>{sw=e.target.value.trim();f()};f();
+}
+let da=0,dq='';
+function dwgList(){
+  const a=Object.values(PK).map(h=>[h.no,h.title]);if(!a.length)da=1;
+  m.innerHTML=`<div class="seg3"><button data-da="0" aria-pressed="${!da}">可看圖（${a.length}）</button><button data-da="1" aria-pressed="${!!da}">全部圖號（${d.D.length}）</button></div>${a.length?'':'<p class="mut">匯入 PID 圖檔後，可以直接在手機上看圖。</p>'}<input class="fil" id="df" placeholder="篩選圖名或圖號" aria-label="篩選圖面" value="${E(dq)}"><div id="dl"></div>`;
+  const f=()=>{const w=dq.toLowerCase(),k=(da?d.D:a).filter(x=>!w||(x[0]+' '+x[1]).toLowerCase().includes(w)).sort((p,r)=>p[0].slice(8).localeCompare(r[0].slice(8)));$('dl').innerHTML=k.length?li(k.map(x=>dw(x[0],x[1]))):'<p class="mut">沒有符合的圖。</p>'};
+  $('df').oninput=e=>{dq=e.target.value.trim();f()};f();
+}
+function toolList(){
+  const a=[...MODS].sort((x,y)=>DEPT.indexOf(x.dept)-DEPT.indexOf(y.dept)).map(o=>[o,toolsOf(o)]).filter(z=>z[1].length||DEV);
+  m.innerHTML=a.some(z=>z[1].length)||DEV?a.map(([o,t])=>sec(E(o.dept),t.length?li(t.map(t=>`<button class="rw tool" data-u="${o.id}/${t.id}"><i class="ic">${svg(t.icon||TABS[3][2])}</i><span><b>${E(t.name)}</b><small>${E(t.desc)}</small></span>${GO}</button>`)):'<p class="mut">還沒有工具。</p>')).join(''):'<h1>還沒有工具</h1><p class="mut">工具通過現場驗證後，會隨新的資料檔出現在這裡。</p>';
+}
+function more(){
+  const n=Object.keys(PK).length,th=LS.get('th','auto');
+  m.innerHTML=sec('這支裝置上的資料',li([`<b>編碼資料</b><small>${d.built}，${d.X.length.toLocaleString()} 筆</small>`,`<b>PID 圖檔</b><small>${n?n+' 張':'還沒匯入'}</small>`,`<b>離線使用</b><small>${ready?'已可離線使用':'準備中，請保持連線'}</small>`]))
+  +'<p class="act"><button class="btn" id="up">匯入資料檔或 PID 圖檔</button></p><p class="mut">資料只存在這支裝置，不會上傳。</p>'
+  +sec('外觀',`<div class="seg3">${[['auto','跟隨手機'],['light','淺色'],['dark','深色']].map(t=>`<button data-th="${t[0]}" aria-pressed="${th===t[0]}">${t[1]}</button>`).join('')}</div>`)
+  +(d.K?sec('色帶代表的介質',`<div class="leg">${Object.keys(MED).map(k=>`<span class="b-${k}"><i class="band"></i>${MED[k]}</span>`).join('')}<span class="b-none"><i class="band"></i>其他</span></div><p class="mut">依 ISO 14726 的分類色，按系統標示。不代表現場管路的實際色標。</p>`):'')
+  +sec('編碼怎麼讀',li([['設備','系統 . 項目 . 序號'],['管線','系統 - 管線號 - 管徑'],['管件','系統 . 管線號＋第幾件']].map(r=>`<b>${r[0]}</b><small>${r[1]}</small>`)))+`<p class="mut" id="ver">${DEV?'測試版：功能與資料未經確認。':''}</p>`;
+  $('up').onclick=pick;if(typeof caches!=='undefined')caches.keys().then(k=>{const v=k.find(x=>x.startsWith(DEV?'cfdev-':'cf-'));if(v&&$('ver'))$('ver').textContent+=' 程式版本 '+v.split('-')[1]});
+}
+const theme=()=>{const t=LS.get('th','auto');if(document.documentElement)t==='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',t)};
+
+// ---- 操作 ----
+m.addEventListener('click',e=>{const b=e.target.closest('button,[data-p]');if(!b)return;const z=b.dataset;
+  if(z.p)openPid(z.p,cur);else if(z.c)nav('item',z.c);else if(z.s)nav('sfi',z.s);else if(z.u)nav('use',z.u);
+  else if(z.k!=null){const y=scrollY;ck=+z.k;if(st.v==='find')go(1);else m.innerHTML=sysPage(z.ks);scrollTo(0,y)}
+  else if(z.g!=null){sg=z.g;sysList()}else if(z.da!=null){da=+z.da;dwgList()}else if(z.th){LS.set('th',z.th);theme();const y=scrollY;more();scrollTo(0,y)}
+  else if(z.fav){fav(z.fav);b.textContent=LS.get('fav',[]).includes(z.fav)?'★ 已加入常用':'☆ 加入常用'}else if(z.act==='clr'){LS.set('rec',[]);home()}});
+function fav(c){const f=LS.get('fav',[]);LS.set('fav',f.includes(c)?f.filter(x=>x!==c):[c,...f]);star()}
+$('hs').onclick=()=>fav(st.a);$('hb').onclick=back;
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;if(st.v===t){if(t==='find'){q.value='';go(1);q.focus()}scrollTo(0,0)}else nav(t)};
+q.oninput=()=>{go();scrollTo(0,0)};q.onkeydown=e=>{if(e.key==='Enter')q.blur()};
+// 手機鍵盤開啟時收起主選單
+const kb=o=>()=>{if(matchMedia('(pointer: coarse)').matches)document.body.classList.toggle('kb',o)};q.onfocus=kb(true);q.onblur=kb(false);
+// 按鈕不搶走輸入框的焦點，鍵盤才不會收起
+$('cl').onmousedown=e=>e.preventDefault();$('cl').onclick=()=>{q.value='';go();q.focus()};
+
+// ---- 資料只存在裝置的 IndexedDB，不會上傳 ----
+const db=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open(DEV?'component-finder-dev':'component-finder',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('kv',m),r=f(t.objectStore('kv'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>no(t.error)}});
+function use(j){d=j;d.X.forEach(x=>x[10]=x[0].replace(/\D/g,''));BY=new Map(d.X.map(x=>[x[0],x]));N=d.X.map(x=>((x[9]&&x[9].kw||'')+' '+x[2]+' '+d.S[sf(x)][0]).toLowerCase());document.body.classList.remove('nodata');render();if(st.v==='find'&&matchMedia('(hover: hover) and (pointer: fine)').matches)q.focus()}
+function pick(){busy=1;$('f').value='';$('f').click()}
+$('f').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let nd=null,np=0,err='';
+  for(const f of F){
+    try{
+      if(await f.slice(0,7).text()==='CFPID1\n'){
+        const n=new DataView(await f.slice(7,11).arrayBuffer()).getUint32(0,true),h=JSON.parse(await f.slice(11,11+n).text()),B=11+n;
+        if(h.app!=='component-finder'||h.type!=='pid'||h.schema!==1)throw 0;
+        const end=h.D.reduce((m,x)=>Math.max(m,x.off+x.len),0);if(f.size!==B+end)throw 0;
+        const bufs=[];for(const x of h.D)bufs.push(await f.slice(B+x.off,B+x.off+x.len).arrayBuffer());
+        const nw=h.D.map(x=>({...x,tile:h.tile,built:h.built})),no=new Set(nw.map(x=>x.no)),hs=Object.values(PK).filter(x=>!no.has(x.no)).concat(nw);
+        try{await db('readwrite',s=>{nw.forEach((x,i)=>s.put(bufs[i],'pid:'+x.no));return s.put(hs,'pids')})}catch(_){err='PID 圖檔存不進這支裝置，請確認儲存空間足夠。';continue}
+        setPk(hs);np+=nw.length;continue;
+      }
+      const j=JSON.parse(await f.text());if(j.app!=='component-finder'||j.schema!==1||!Array.isArray(j.X))throw 0;
+      nd=j;try{await db('readwrite',s=>s.put(j,'data'))}catch(_){err='資料可以使用，但無法存到這支裝置，關閉後要重新匯入。請確認不是無痕模式，且儲存空間足夠。'}
+    }catch(_){err=`「${E(f.name)}」不是正確或完整的檔案。請選擇「編碼資料」.json 或「PID圖檔」.bin。`}
+  }
+  navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+  if(nd)use(nd);else if(d)render();else return empty(err||'PID 圖檔已存好，還需要匯入「編碼資料」.json 檔。');
+  if(err||nd||np)note(err||`已匯入${nd?'編碼資料':''}${nd&&np?'和':''}${np?` ${np} 張 PID 圖`:''}。`)};
+function setPk(hs){PK={};(hs||[]).forEach(h=>PK[h.no]=h)}
+function empty(err){
+  document.body.classList.add('nodata');$('hf').hidden=true;$('ht').hidden=false;$('ht').className='row root';$('hs').hidden=true;$('hn').textContent='查編碼';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  m.innerHTML=(err?`<div class="warn">${err}</div>`:'')+(app?'':`<h1>1. 加入主畫面</h1><p>${ios?'用 Safari 開啟這頁，按「分享」，再選「加入主畫面」。':'按瀏覽器選單，再選「安裝應用程式」或「加到主畫面」。'}</p>${ios?'<p><b>加入後，請從主畫面的圖示開啟，再匯入資料。</b>在 Safari 裡匯入的資料不會帶過去。</p>':''}`)+`<h1>${app?'':'2. '}匯入資料檔</h1><p>選擇收到的「編碼資料」.json 檔。只需匯入一次，之後離線也能查。</p><button class="btn" id="im">選擇資料檔</button><p class="mut">資料只存在這支裝置，不會上傳。</p>`;$('im').onclick=pick}
+
+// ---- 啟動（在各模組登記完之後執行）----
+function boot(){
+  theme();if(DEV){document.title='測試版 查編碼';for(const r of ['hf','ht'])$(r).insertAdjacentHTML('beforeend','<span class="tag">測試版</span>')}
+  history.replaceState(st,'');
+  addEventListener('popstate',e=>{if(V){shut();const f=after;after=null;if(f)f();return}if(e.state&&e.state.pid){history.back();return}st=e.state&&e.state.v?e.state:{v:'find',a:'',n:0};render();scrollTo(0,st.y||0)});
+  db('readonly',s=>s.get('pids')).then(setPk).catch(()=>{}).then(()=>db('readonly',s=>s.get('data'))).then(j=>j?use(j):empty()).catch(()=>empty());
+  if(!('serviceWorker'in navigator))return;
+  // 切回 app 時檢查新版；正在查詢、看圖或匯入時不重新載入，等下次閒置再換
+  const w=navigator.serviceWorker,had=w.controller;let nu=0;const rl=()=>{if(nu&&!busy&&st.v==='find'&&!q.value&&!$('v').classList.contains('on'))location.reload()};
+  w.addEventListener('controllerchange',()=>{if(had){nu=1;rl()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){rl();w.getRegistration().then(r=>r&&r.update()).catch(()=>{})}});
+  w.register('sw.js').then(()=>w.ready).then(()=>{ready='，已可離線使用';if(d&&(st.v==='find'&&!q.value||st.v==='more')){const n=m.querySelector('.warn'),y=scrollY;st.v==='more'?more():home();if(n)m.prepend(n);scrollTo(0,y)}navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{});
+}
+</script>
+<script>
+// 編碼解讀：管材規格、艙櫃標籤
+const F=n=>n==null?'':String(n);
+function pipeRow(i){
+  const [dn,inch,c,sp,leg,di]=d.P[i],k=c&&d.C[c];let r=[['公稱管徑','DN '+dn+(inch?'（'+inch+' 吋）':'')]];
+  if(sp){r.push(['外徑',F(sp[0])+' mm']);
+    if(sp[1])r.push(['標準壁厚',F(sp[1])+' mm'],['內徑',F(Math.round((sp[0]-2*sp[1])*100)/100)+' mm（外徑減兩倍壁厚）']);else r.push(['標準壁厚','各 PID 不同，請查圖']);
+    if(sp[2])r.push(['櫃內壁厚',F(sp[2])+' mm']);
+    r.push(['來源',sp[3]?'這張 PID 沒列，取自其他 PID 的同類管材':d.D[di][1]+' 的管材表']);
+  }else r.push(['規格','PID 管材表沒有列出這個尺寸']);
+  const T=a=>`<dl class="in">${a.map(q=>`<dt>${q[0]}</dt><dd>${E(q[1])}</dd>`).join('')}</dl>`;
+  let h=`<details class="sp"><summary>DN ${E(dn)}<small>${sp?'外徑 '+F(sp[0])+' mm':'規格'}</small></summary>${T(r)}</details>`;
+  if(k)h+=`<details class="sp"><summary>管級 ${E(c)}<small>${E(k[2])}</small></summary>${T([['第 1 碼 '+c[0],k[0]+' 級管。依介質、壓力、溫度分級，I 級要求最高，III 級最低'],['材質 '+k[1],k[2]],['壓力 '+k[3],'壓力等級 PN '+k[3]+'（bar）']].concat(leg?[['PID 圖例',leg]]:[]))}${/PT160/.test(c)?'<p class="mut">部分 PID 圖例對精密管寫 PN10 或 PN16，與編碼的 160 不同。系統壓力以該圖標示為準。</p>':''}</details>`;
+  return h;
+}
+// 艙櫃標籤與艙號查詢
+function tank(t){
+  const r=t.match(/(?:^|[^a-z])(?:tk|li|tank)[\s._-]*0*(\d{1,3})(?!\d)[\s_-]*([ab](?![a-z]))?(?:_?(\d)(?!\d))?/i)||t.match(/^0*(\d{1,3})\s*([ab])$/i);if(!r)return null;
+  const T=r[1],L=(r[2]||'').toUpperCase(),n=+(r[3]||(t.match(/_li(\d)$/i)||[])[1]||0),lv=L||/jb|82[23]_|_li/i.test(t),sw=!/^82[23]_/.test(t)&&t.match(/^\d{3}(?=_)/);
+  const a=d.X.filter(x=>x[9]&&x[9].tank===T&&(sw?x[0].startsWith(sw[0]):!lv||x[1]===3)&&(!L||x[9].letter===L)&&(!n||!x[9].no||x[9].no===n));
+  if(lv||sw)return a;
+  const re=new RegExp('\\b(?:TK|TANK)\\.? ?(?:PS |SB |MID )?0*'+T+'[AB]?\\b','i');return a.concat(d.X.filter(x=>!x[9]&&re.test(x[2])));
+}
+</script>
+<script>
+// ---- PID 看圖 ----
+const cv=$('cv'),cx=cv.getContext&&cv.getContext('2d');
+let V=null,raf=0;
+async function openPid(no,x){
+  let buf;try{buf=await db('readonly',s=>s.get('pid:'+no))}catch(_){}
+  if(!buf){note('這張圖讀不到，請重新匯入 PID 圖檔。');return}
+  V={h:PK[no],buf,z:0,x:0,y:0,sel:null,hit:[],i:0,C:new Map(),P:new Map()};
+  $('vn').textContent=V.h.title;$('v').classList.add('on');document.body.classList.add('pid');keep();history.pushState({pid:1},'');q.blur();
+  size();fit();select(x&&V.h.H.some(s=>s[0]===x[0])?x[0]:null,1,x);
+}
+function shut(){if(!V)return;V.C.forEach(t=>t.b&&t.b.close&&t.b.close());V=null;$('v').classList.remove('on');document.body.classList.remove('pid')}
+$('vx').onclick=()=>history.back();
+if(typeof addEventListener==='function'){addEventListener('resize',()=>{if(V){size();draw()}});addEventListener('keydown',e=>{if(V&&e.key==='Escape')history.back()})}
+function size(){const r=devicePixelRatio||1;V.W=innerWidth;V.Hh=innerHeight;cv.width=Math.round(V.W*r);cv.height=Math.round(V.Hh*r);V.r=r;V.top=document.querySelector('.vt').offsetHeight}
+const minZ=()=>Math.min(V.W/V.h.w,(V.Hh-V.top-140)/V.h.h);
+function fit(){V.z=minZ();V.x=(V.W-V.h.w*V.z)/2;V.y=V.top+(V.Hh-V.top-140-V.h.h*V.z)/2;draw()}
+function clamp(){const w=V.h.w*V.z,h=V.h.h*V.z,a=V.W/2,b=V.Hh/2;V.x=Math.min(a,Math.max(a-w,V.x));V.y=Math.min(b,Math.max(b-h,V.y))}
+function zoom(k,px,py){const z=Math.min(2.5,Math.max(minZ()*.8,V.z*k));V.x=px-(px-V.x)*z/V.z;V.y=py-(py-V.y)*z/V.z;V.z=z;draw()}
+function center(s){V.z=Math.max(V.z,.62);const b=$('vb').offsetHeight||140;V.x=V.W/2-(s[1]+s[3])/2*V.z;V.y=(V.top+V.Hh-b)/2-(s[2]+s[4])/2*V.z;draw()}
+const linesOf=x=>!x?[]:x[1]===1?[x[0]]:x[4]?x[4].split(' / '):[];
+function select(c,move,from){
+  V.sel=c;const x=c&&d.X.find(r=>r[0]===c),L=linesOf(x);V.hit=c?V.h.H.filter(s=>s[0]===c):[];V.i=0;
+  V.line=new Set(L);V.same=new Set(L.length?d.X.filter(r=>r[4]&&r[4].split(' / ').some(l=>V.line.has(l))).map(r=>r[0]):[]);
+  if(c&&move&&V.hit[0])center(V.hit[0]);panel(x,from);draw();
+}
+function panel(x,from){
+  const b=$('vb'),t=V.rt;
+  if(!x&&t){b.innerHTML=`<p style="margin:0"><span class="lg"><i style="--k:#1464ff"></i>吸入</span><span class="lg"><i style="--k:#00a046"></i>排出</span><br><span class="lg sq"><i style="--k:#0a7a35"></i>要開 ${t.o.size}</span><span class="lg sq"><i style="--k:#d00000"></i>要關 ${t.c.size}</span>${t.q.size?`<span class="lg sq"><i style="--k:#b87800"></i>保持開啟 ${t.q.size}</span>`:''}</p>`;return}
+  if(!x){b.innerHTML=from?`<p style="margin:0">${E(from[0])} 沒有標在這張圖上。點圖上的編號可看資料。</p>`:'<p style="margin:0">點圖上的編號可看資料。兩指縮放，連點兩下放大。</p>';return}
+  const on=t?0:[...V.same].filter(c=>c!==x[0]&&V.h.H.some(s=>s[0]===c)).length;
+  b.innerHTML=`<div class="code">${E(x[0])}${t?t.o.has(x[0])?'　<span style="color:#0a7a35">要開</span>':t.c.has(x[0])?'　<span style="color:#c01818">要關</span>':t.q.has(x[0])?'　<span style="color:#8a5a00">保持開啟</span>':'':''}</div><p>${E([x[2],KIND[x[1]],x[5]&&'DN '+x[5]].filter(Boolean).join(' · '))}${on?`<br>同管線的其他管件：${on} 個（藍框）`:''}</p><div class="bs">${V.hit.length>1?`<button id="vn2">下一處（${V.i+1}/${V.hit.length}）</button>`:'<button id="vc">回到標示處</button>'}<button class="m" id="vd">完整資料</button></div>`;
+  if($('vn2')&&V.hit.length>1)$('vn2').onclick=()=>{V.i=(V.i+1)%V.hit.length;center(V.hit[V.i]);panel(x)};else $('vc').onclick=()=>center(V.hit[0]);
+  $('vd').onclick=()=>{if(!(st.v==='item'&&st.a===x[0]))after=()=>nav('item',x[0]);history.back()};
+}
+function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(V)paint()})}
+function tile(l,i){
+  const k=l+':'+i;let t=V.C.get(k);if(t){V.C.delete(k);V.C.set(k,t);return t}
+  t={b:null};V.C.set(k,t);const [o,n]=V.h.L[l].T[i],me=V,bl=new Blob([new Uint8Array(V.buf,o,n)],{type:'image/webp'});
+  createImageBitmap(bl).then(b=>{if(V!==me||!me.C.has(k)){b.close();return}t.b=b;draw()}).catch(()=>{t.bad=1});
+  for(const [kk,tt] of V.C){if(V.C.size<=110)break;if(kk[0]==='2')continue;tt.b&&tt.b.close();V.C.delete(kk)}
+  return t;
+}
+function paint(){
+  clamp();const r=V.r,T=V.h.tile;cx.setTransform(r,0,0,r,0,0);cx.fillStyle='#e6eaea';cx.fillRect(0,0,V.W,V.Hh);cx.fillStyle='#fff';cx.fillRect(V.x,V.y,V.h.w*V.z,V.h.h*V.z);
+  const want=V.z*r,lv=want>.62?0:want>.31?1:2;
+  for(const l of lv===2?[2]:[2,lv]){                         // 先畫低解析度墊底，清晰圖載入後蓋上
+    const L=V.h.L[l],s=V.z*L.s,n=Math.ceil(L.w/T),x0=Math.max(0,Math.floor(-V.x/s/T)),y0=Math.max(0,Math.floor(-V.y/s/T)),x1=Math.min(n-1,Math.floor((V.W-V.x)/s/T)),y1=Math.min(Math.ceil(L.h/T)-1,Math.floor((V.Hh-V.y)/s/T));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=tile(l,y*n+x);if(!t.b)continue;
+      const a=Math.round((V.x+x*T*s)*r)/r,b=Math.round((V.y+y*T*s)*r)/r,c=Math.round((V.x+(x*T+t.b.width)*s)*r)/r,e=Math.round((V.y+(y*T+t.b.height)*s)*r)/r;cx.drawImage(t.b,a,b,c-a,e-b)}
+  }
+  const box=(s,f,k,w)=>{const p=Math.max(3,6*V.z),a=V.x+s[1]*V.z-p,b=V.y+s[2]*V.z-p,c=(s[3]-s[1])*V.z+2*p,e=(s[4]-s[2])*V.z+2*p;cx.fillStyle=f;cx.fillRect(a,b,c,e);cx.strokeStyle=k;cx.lineWidth=w;cx.strokeRect(a,b,c,e)};
+  if(V.rt){const t=V.rt;cx.lineCap=cx.lineJoin='round';cx.lineWidth=Math.max(5,16*V.z);
+    for(const [L,k] of [[t.s,'#1464ff99'],[t.d,'#00a04699']]){cx.strokeStyle=k;cx.beginPath();for(const i of L){let up=1;for(const p of t.E[i]){if(!p){up=1;continue}cx[up?'moveTo':'lineTo'](V.x+p[0]*V.z,V.y+p[1]*V.z);up=0}}cx.stroke()}
+    for(const s of V.h.H)if(t.o.has(s[0]))box(s,'#00a04633','#0a7a35',3);else if(t.c.has(s[0]))box(s,'#ff3c3c22','#d00000',2);else if(t.q.has(s[0]))box(s,'#ffbe0055','#b87800',3)}
+  if(V.sel&&!V.rt)for(const s of V.h.H){if(s[0]===V.sel)continue;if(V.line.has(s[0]))box(s,'#ffbe0055','#d97f00',2);else if(V.same.has(s[0]))box(s,'#3c8cff40','#1e64dc',2)}
+  V.hit.forEach((s,i)=>V.rt?box(s,'#0000','#10201f',5):box(s,'#ff3c3c44','#d00000',i===V.i?4:2));
+}
+function tap(px,py){
+  const x=(px-V.x)/V.z,y=(py-V.y)/V.z,R=22/V.z;let b=null,m0=R;
+  for(const s of V.h.H){const g=Math.hypot(Math.max(s[1]-x,0,x-s[3]),Math.max(s[2]-y,0,y-s[4]));if(g<m0){m0=g;b=s}}
+  if(b){select(b[0]);V.i=Math.max(0,V.hit.indexOf(b));panel(d.X.find(r=>r[0]===b[0]));draw()}
+}
+if(cv.addEventListener){
+  let mv=0,lt=0,lp=[0,0],tm=0;
+  cv.addEventListener('pointerdown',e=>{if(!V)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!V.P.size)mv=0;V.P.set(e.pointerId,[e.clientX,e.clientY]);if(V.P.size>1)mv=99});
+  cv.addEventListener('pointermove',e=>{if(!V||!V.P.has(e.pointerId))return;const o=V.P.get(e.pointerId),A=[...V.P.values()],c=[e.clientX,e.clientY];
+    if(A.length===1){mv+=Math.hypot(c[0]-o[0],c[1]-o[1]);if(mv>8){V.x+=c[0]-o[0];V.y+=c[1]-o[1]}else return;V.P.set(e.pointerId,c);draw();return}
+    if(A.length>2)return;const u=A[0]===o?A[1]:A[0],d0=Math.hypot(o[0]-u[0],o[1]-u[1]),d1=Math.hypot(c[0]-u[0],c[1]-u[1]);V.x+=(c[0]-o[0])/2;V.y+=(c[1]-o[1])/2;V.P.set(e.pointerId,c);if(d0>5)zoom(d1/d0,(c[0]+u[0])/2,(c[1]+u[1])/2)});
+  const up=e=>{if(!V||!V.P.delete(e.pointerId)||V.P.size||mv>8||e.type==='pointercancel')return;const t=Date.now(),p=[e.clientX,e.clientY];
+    if(t-lt<300&&Math.hypot(p[0]-lp[0],p[1]-lp[1])<30){clearTimeout(tm);lt=0;zoom(V.z<.6?.75/V.z:minZ()/V.z,...p);return}lt=t;lp=p;tm=setTimeout(()=>V&&tap(...p),300)};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(V){e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY)}},{passive:false});
+  // iOS Safari 會另外送出縮放手勢，擋掉以免整頁放大
+  document.addEventListener('gesturestart',e=>{if(V)e.preventDefault()});
+}
+</script>
+<script>
+// 甲板模組。資料放 data/modules/deck.json，在這裡讀 d.M.deck
+mod({id:'deck',dept:'甲板',tools:[]});
+</script>
+<script>
+// 機艙模組：駁運路徑。路徑事先算好放在資料檔（d.R），這裡只負責選擇與顯示
+let RT=null;const VK={R:'遙控',M:'手動',Q:'速閉閥',S:'取樣閥'};
+// 閥符號沿用 PID 慣例：開是空心，關是實心
+const VO=svg('<path d="M3 6v12l9-6zM21 6v12l-9-6z"/>'),VC=svg('<path fill="currentColor" d="M3 6v12l9-6zM21 6v12l-9-6z"/>');
+const rget=(r,a,b)=>[0,1].flatMap(y=>[0,1].map(k=>[k,y,r.R[`${a}>${b}|${k}|${y}`]])).filter(z=>z[2]);
+function route(i){
+  if(!RT||RT.i!==i)RT={i,a:'',b:'',k:-1,y:0,at:'a'};const r=d.R[i],nm=c=>{const x=BY.get(c);return x?x[2]||c:c},ty=t=>(r.T.find(z=>z[0]===t)||[])[1]||'';RT.z=null;
+  const all=rget(r,RT.a,RT.b);let h='';
+  if(RT.a&&RT.b){
+    if(RT.a===RT.b)h='<div class="warn" style="margin-bottom:4px">來源和目的是同一個艙。</div>';
+    else if(!all.length)h=`<div class="warn" style="margin-bottom:4px">${E(r.none)}</div>`;
+    else{
+      if(!all.some(z=>z[0]===RT.k))RT.k=all.slice().sort((p,q)=>p[2][0].length-q[2][0].length)[0][0];if(!all.some(z=>z[1]===RT.y))RT.y=0;
+      const z=all.find(z=>z[0]===RT.k&&z[1]===RT.y)[2],P=r.P[ty(RT.b)==='FO'?0:1],ks=[...new Set(all.map(z=>z[0]))],ys=[...new Set(all.map(z=>z[1]))];RT.z=z;RT.pump=P[RT.k];
+      const sub=j=>{const v=r.V[j],x=BY.get(v[0]);return E([VK[v[1]],v[2]&&'圖面標示 '+v[2],x&&x[3]].filter(Boolean).join(' · '))},n=z[4]==null?z[0].length:z[4];
+      const op=(j,k)=>{const v=r.V[j],Q=v[1]==='Q';return `<li style="--k:${k?'#0a9a48':'#1464ff'}"><span class="gl ${Q?'ho':'op'}">${VO}</span><button class="rw" data-v="${E(v[0])}"><span><b class="num">${E(v[0])}</b><small>${sub(j)}</small></span><span class="st ${Q?'ho':'op'}" style="flex:none">${Q?'保持開':'開'}</span></button></li>`};
+      const nd=(t,k,c)=>`<li class="${c||''}" style="--k:${k}"><div class="nd">${t}</div></li>`,no=z[0].filter(j=>r.V[j][1]!=='Q').length;
+      h=`<div class="opt"><label>泵浦<select id="rk">${ks.map(k=>`<option value="${k}"${k===RT.k?' selected':''}>${E(nm(P[k]))}</option>`).join('')}</select></label>${ys.length>1?`<label>流量計<select id="ry"><option value="0">經過</option><option value="1"${RT.y?' selected':''}>旁通</option></select></label>`:''}</div>`
+      +(r.warn[RT.b]?`<div class="warn" style="margin:14px 0 0">${E(r.warn[RT.b])}</div>`:'')
+      +`<p class="act"><button class="btn" id="rg"${PK[r.no]?'':' disabled'}>在 PID 上看路徑</button></p>${PK[r.no]?'':'<p class="mut">要先匯入 PID 圖檔。</p>'}`
+      +`<h2><span class="op">要開 ${no}</span>${z[0].length>no?`<span class="ho">確認保持開 ${z[0].length-no}</span>`:''}</h2><p class="mut">依油流方向排列，不是操作順序。</p><ul class="flow">${nd('TK '+E(RT.a),'#1464ff')}${z[0].slice(0,n).map(j=>op(j,0)).join('')}${z[4]==null?'':nd(E(nm(RT.pump)),'#0a9a48','pu')}${z[0].slice(n).map(j=>op(j,1)).join('')}${nd('TK '+E(RT.b),'#0a9a48')}</ul>`
+      +`<h2><span class="cl">要關或確認已關 ${z[1].length}</span></h2><ul class="cls">${z[1].map(j=>`<li><button class="rw" data-v="${E(r.V[j][0])}">${VC}<span><b class="num">${E(r.V[j][0])}</b><small>${sub(j)}</small></span></button></li>`).join('')}</ul>`;
+    }
+  }
+  const can=t=>RT.at==='a'?t[2]:t[3]&&(!RT.a||t[0]!==RT.a&&rget(r,RT.a,t[0]).length),tk=t=>`<button data-t="${E(t[0])}" class="${t[0]===RT.a?'a':t[0]===RT.b?'z':can(t)?'':'off'}">${E(t[0])}${t[1]==='FO'?'':`<small>${E(t[1].replace('FO ',''))}</small>`}</button>`;
+  const G=[[r.side?r.side[1]:'單數艙',r.T.filter(t=>t[1]==='FO'&&t[0]%2)],[r.side?r.side[0]:'雙數艙',r.T.filter(t=>t[1]==='FO'&&t[0]%2===0)],['其他',r.T.filter(t=>t[1]!=='FO')]],end=(k,t,v)=>`<button data-at="${k}" aria-pressed="${RT.at===k}">${t}<b>${v?'TK '+E(v):'選艙'}</b></button>`;
+  m.innerHTML=`<div class="ends">${end('a','從',RT.a)}${svg('<path d="M4 12h15m-6-6 6 6-6 6"/>')}${end('b','到',RT.b)}</div>`
+  +(RT.z?'':h)+(RT.z&&!RT.op?'':G.map(g=>`<div class="tkh">${E(g[0])}</div><div class="tks">${g[1].map(tk).join('')}</div>`).join(''))+(RT.z?h:'')
+  +'<p class="mut" style="margin-top:24px">依 PID 推算，尚未經現場驗證。只供對圖參考，操作以船上程序和正式圖面為準。不含液位、透氣和溢流檢查。</p>';
+  m.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{RT.op=!(RT.op&&RT.at===b.dataset.at);RT.at=b.dataset.at;route(i)});
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=r.T.find(z=>z[0]===b.dataset.t);if(!t[RT.at==='a'?2:3]){route(i);return note(`TK ${E(t[0])} 不能當${RT.at==='a'?'來源':'目的'}。`)}RT[RT.at]=t[0];RT.k=-1;RT.op=0;if(!RT.b)RT.at='b';else if(!RT.a)RT.at='a';route(i);scrollTo(0,0)});
+  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openRoute(b.dataset.v));
+  if(RT.z){$('rk').onchange=e=>{RT.k=+e.target.value;route(i)};if($('ry'))$('ry').onchange=e=>{RT.y=+e.target.value;route(i)};$('rg').onclick=()=>openRoute()}
+}
+async function openRoute(c){
+  const r=d.R[RT.i],z=RT.z;if(!PK[r.no])return note('要先匯入 PID 圖檔。');await openPid(r.no,null);if(!V)return;const F=j=>r.V[j][0];
+  V.rt={s:z[2],d:z[3],E:r.E,t:`TK ${RT.a} → TK ${RT.b}`,o:new Set(z[0].filter(j=>r.V[j][1]!=='Q').map(F)),q:new Set(z[0].filter(j=>r.V[j][1]==='Q').map(F)),c:new Set(z[1].map(F))};
+  $('vn').textContent=V.rt.t;const p=[...z[2],...z[3]].flatMap(i=>r.E[i]).filter(Boolean),X=p.map(a=>a[0]),Y=p.map(a=>a[1]),x0=Math.min(...X)-120,y0=Math.min(...Y)-120,x1=Math.max(...X)+120,y1=Math.max(...Y)+120;
+  if(c&&V.h.H.some(s=>s[0]===c))return select(c,1);
+  select(null);const b=$('vb').offsetHeight,H=V.Hh-V.top-b;V.z=Math.min(V.W/(x1-x0),H/(y1-y0));V.x=V.W/2-(x0+x1)/2*V.z;V.y=V.top+H/2-(y0+y1)/2*V.z;draw();
+  if(c)$('vb').insertAdjacentHTML('afterbegin',`<p>${E(c)} 不在這張圖上。</p>`);
+}
+mod({id:'engine',dept:'機艙',tools:[{id:'transfer',name:'燃油駁運路徑',desc:'選來源艙和目的艙，看要開、要關的閥',icon:'<path d="M3 12h4m10 0h4"/><circle cx="12" cy="12" r="5"/><path d="m10.5 9.5 3.5 2.5-3.5 2.5z"/>',ready:()=>!!(d.R&&d.R.length),view:()=>route(0)}]});
+</script>
+<script>
+// 電機模組。資料放 data/modules/eto.json，在這裡讀 d.M.eto
+mod({id:'eto',dept:'電機',tools:[]});
+</script>
+<script>boot()</script>
+</body></html>
