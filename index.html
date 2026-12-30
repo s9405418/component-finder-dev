@@ -259,7 +259,8 @@ function sysList(){
 let da=0,dq='';
 function dwgList(){
   const a=Object.values(PK).map(h=>[h.no,h.title]);if(!a.length)da=1;
-  const all=d.D.concat(a.filter(x=>!d.D.some(y=>y[0]===x[0]||x[0].startsWith(y[0]+'-'))));   // 有圖但不在圖號清單的也列入，局部圖收在原圖底下
+  const pre=n=>n.replace(/-[^-]*$/,''),ex=a.filter(x=>!d.D.some(y=>y[0]===x[0]||x[0].startsWith(y[0]+'-'))),gp=[...new Set(ex.map(x=>pre(x[0])))];   // 有圖但不在圖號清單的也列入，局部圖收在同一組
+  const all=d.D.concat(gp.flatMap(k=>{const z=ex.filter(x=>pre(x[0])===k);return z.length>1?[[k,z[0][1].replace(/^.*(?:deck|top|mast) /,'')]]:z}));
   m.innerHTML=`<div class="seg3"><button data-da="0" aria-pressed="${!da}">可看圖（${a.length}）</button><button data-da="1" aria-pressed="${!!da}">全部圖號（${all.length}）</button></div>${a.length?'':'<p class="mut">匯入 PID 圖檔後，可以直接在手機上看圖。</p>'}<input class="fil" id="df" placeholder="篩選圖名或圖號" aria-label="篩選圖面" value="${E(dq)}"><div id="dl"></div>`;
   const f=()=>{const w=dq.toLowerCase(),k=(da?all:a).filter(x=>!w||(x[0]+' '+x[1]+(da?parts(x[0]).map(h=>' '+h.title).join(''):'')).toLowerCase().includes(w)).sort((p,r)=>p[0].slice(8).localeCompare(r[0].slice(8)));$('dl').innerHTML=k.length?li(k.map(x=>dw(x[0],x[1]))):'<p class="mut">沒有符合的圖。</p>'};
   $('df').oninput=e=>{dq=e.target.value.trim();f()};f();
