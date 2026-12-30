@@ -64,6 +64,8 @@ details{margin-top:12px}summary{padding:11px 0;color:var(--acc);font-weight:600;
 .leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}.leg span{display:flex;gap:10px;align-items:center;min-height:26px;font-size:15.5px}
 .tool .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--bar);color:var(--amb)}
 /* 主選單 */
+.upd{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border:1px solid var(--line);border-left:5px solid var(--amb);border-radius:10px;padding:12px 14px;background:var(--card);margin-bottom:16px}.upd:focus-visible{outline:3px solid var(--acc)}.upd b,.upd small{display:block}.upd small{color:var(--mut);font-size:14.5px}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}#tabs .dot{position:relative}#tabs .dot::after{content:'';position:absolute;top:6px;left:calc(50% + 14px);width:10px;height:10px;border-radius:50%;background:var(--amb);border:2px solid var(--card)}
 #tabs{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(env(safe-area-inset-bottom) + 4px)}
 #tabs button{flex:1;max-width:140px;min-height:54px;border:0;border-radius:12px;background:none;color:var(--mut);font-size:12.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 #tabs button svg{padding:2px 0;width:52px;height:30px;border-radius:15px}#tabs [aria-current]{color:var(--ink);font-weight:700}#tabs [aria-current] svg{background:var(--bar);color:var(--amb)}
@@ -98,6 +100,7 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .en-box{margin:0 0 12px}.en-box dd{font-size:16px}
 .en-m{margin-bottom:10px}
 .en-box dt{max-width:7.5em}
+.en-r{width:54px}.en-R{background:#50636b}.en-CA{background:#1464c8}.en-CM{background:#0a7a35}.en-C{background:#8a5a00}.en-lg{font-size:13px}
 .eto-ic svg{width:22px;height:22px}
 .eto-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.eto-h b{font-size:27px;line-height:1.15;overflow-wrap:anywhere}.eto-h i{flex:none;max-width:45%;font-style:normal;font-weight:600;font-size:14.5px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.eto-h+h1{margin-top:6px}
 .eto-n{flex:none;min-width:38px;font-size:19px;text-align:right}
@@ -156,7 +159,7 @@ function back(){st.n?history.back():(st={v:'find',a:'',n:0},history.replaceState
 function render(){
   if(!d)return;const v=st.v,t=st.t||v;cur=null;$('hf').hidden=v!=='find';$('ht').hidden=v==='find';$('ht').className='row'+(ROOT[v]?' root':'');$('hs').hidden=v!=='item'&&v!=='sfi';$('hn').textContent=ROOT[v]||'';
   $('tabs').innerHTML=TABS.map(b=>`<button data-tab="${b[0]}"${b[0]===t?' aria-current="page"':''}>${svg(b[2])}${b[1]}</button>`).join('');
-  if(v==='find'){q.value=st.a;go(1)}else VIEW[v](st.a);star();m.classList.remove('fx');void m.offsetWidth;m.classList.add('fx');
+  if(v==='find'){q.value=st.a;go(1)}else VIEW[v](st.a);mark();star();m.classList.remove('fx');void m.offsetWidth;m.classList.add('fx');
 }
 const title=t=>{$('hn').textContent=t};
 const VIEW={item:c=>{const x=BY.get(c);if(!x)return void(m.innerHTML=`<div class="warn">現在的資料檔沒有 ${E(c)}。</div>`);title(d.S[sf(x)][0]);card(x);seen(c)},sfi:s=>{title(d.S[s][0]);m.innerHTML=sysPage(s)},sys:sysList,dwg:dwgList,tool:toolList,more,
@@ -216,9 +219,27 @@ function sysPage(s){
 
 // ---- 查詢 ----
 function list(a,head){cur=null;m.innerHTML=(head||'')+(a.length?`<h2>${a.length>60?'前 60 筆，共 ':''}${a.length} 筆</h2>`+more60(a):'')}
+// ---- 新版資料提示：網站只放版本與大小，內容仍由使用者自己匯入 ----
+const day=v=>v.replace('T',' ').replace(/^\d{4}-/,''),mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(n<1e7?1:0)+' MB';
+const have=()=>({data:d&&(d.ver||d.built)||'',pid:Object.values(PK).reduce((a,h)=>(h.ver||h.built||'')>a?h.ver||h.built:a,'')});
+function newer(){const l=LS.get('latest',null),h=have();return !l||!d?[]:[['data','編碼資料'],['pid','PID 圖檔']].filter(([k])=>l[k]&&l[k].ver>h[k]).map(([k,t])=>({k,t,...l[k]}))}
+const banner=()=>newer().length?'<button class="warn upd" data-upd="1"><b>有新版資料</b><small>'+newer().map(x=>`${x.t}（${mb(x.size)}）`).join('、')+'</small></button>':'';
+function mark(){const b=$('tabs').querySelector('[data-tab=more]');if(b)b.classList.toggle('dot',newer().length>0)}
+async function latest(by){
+  if(typeof fetch==='undefined'||typeof location==='undefined')return;let ok=0;
+  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json(),g=x=>x&&typeof x.ver==='string'&&x.size>0;if(g(j.data)&&g(j.pid)){LS.set('latest',{data:j.data,pid:j.pid,at:Date.now()});ok=1}}}catch(_){}
+  if(!d)return ok;mark();const y=scrollY;
+  if(st.v==='more'){const w=m.querySelector('div.warn');more();if(w)m.prepend(w)}else if(st.v==='find'&&!q.value&&document.activeElement!==q&&!m.querySelector('.upd')&&newer().length)m.insertAdjacentHTML('afterbegin',banner());
+  scrollTo(0,y);if(by&&!ok)note('現在連不上網站，沒有檢查到新版。');return ok;
+}
+function status(){
+  const n=newer(),l=LS.get('latest',null),t=l&&new Date(l.at),p=x=>String(x).padStart(2,'0');
+  return sec('資料更新',(n.length?`<div class="updb">${li(n.map(x=>`<b>${x.t}有新版</b><small>${E(day(x.ver))}，${mb(x.size)}</small>`))}<p>${d.url?'1. 按「開啟下載資料夾」，下載上面列出的檔案。<br>2. 回到這裡，按「匯入資料檔或 PID 圖檔」。':'向提供資料的人索取上面列出的檔案，再按「匯入資料檔或 PID 圖檔」。'}</p></div>`:l?'<p>這支裝置上的資料是最新版。</p>':'<p class="mut">還沒檢查過。有網路時會自動檢查。</p>')
+  +'<p class="act">'+(d.url&&/^https:\/\//.test(d.url)?`<a class="btn" href="${E(d.url)}" target="_blank" rel="noopener noreferrer">開啟下載資料夾</a> `:'')+'<button class="link" data-act="chk">檢查新版</button></p>'+(t?`<p class="mut">上次檢查 ${p(t.getMonth()+1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}</p>`:''));
+}
 function home(){
   const f=favs(),r=LS.get('rec',[]).filter(c=>BY.has(c)&&!f.includes(c)).slice(0,8),ex=[0,2,3].map(k=>d.X.find(x=>x[1]===k&&(k?x[2]:x[3]))).filter(Boolean);
-  m.innerHTML=(f.length?sec('常用',li(f.map(row))):'')+(r.length?sec('最近查過<button class="link r" data-act="clr">清除紀錄</button>',li(r.map(row))):'')
+  m.innerHTML=banner()+(f.length?sec('常用',li(f.map(row))):'')+(r.length?sec('最近查過<button class="link r" data-act="clr">清除紀錄</button>',li(r.map(row))):'')
   +(!f.length&&!r.length?`<h1 style="margin-top:8px">輸入銘牌上的編碼</h1><p>點和橫線可省略。只打前三碼會看到整個系統，也可以打英文名稱或艙號，例如 bilge pump、TK 1A。</p>`+sec('看看範例',li(ex.map(x=>row(x[0])))):'')
   +`<p class="mut" style="margin-top:24px">只供辨識。隔離或操作閥件前，以正式圖面與現場確認為準。</p><p class="mut">資料日期 ${d.built}${ready}</p>`;
 }
@@ -271,7 +292,7 @@ function toolList(){
 }
 function more(){
   const n=Object.keys(PK).length,th=LS.get('th','auto');
-  m.innerHTML=sec('這支裝置上的資料',li([`<b>編碼資料</b><small>${d.built}，${d.X.length.toLocaleString()} 筆</small>`,`<b>PID 圖檔</b><small>${n?n+' 張':'還沒匯入'}</small>`,`<b>離線使用</b><small>${ready?'已可離線使用':'準備中，請保持連線'}</small>`]))
+  m.innerHTML=status()+sec('這支裝置上的資料',li([`<b>編碼資料</b><small>${E(day(have().data))}，${d.X.length.toLocaleString()} 筆</small>`,`<b>PID 圖檔</b><small>${n?E(day(have().pid))+'，'+n+' 張':'還沒匯入'}</small>`,`<b>離線使用</b><small>${ready?'已可離線使用':'準備中，請保持連線'}</small>`]))
   +'<p class="act"><button class="btn" id="up">匯入資料檔或 PID 圖檔</button></p><p class="mut">資料只存在這支裝置，不會上傳。</p>'
   +sec('外觀',`<div class="seg3">${[['auto','跟隨手機'],['light','淺色'],['dark','深色']].map(t=>`<button data-th="${t[0]}" aria-pressed="${th===t[0]}">${t[1]}</button>`).join('')}</div>`)
   +(d.K?sec('色帶代表的介質',`<div class="leg">${Object.keys(MED).map(k=>`<span class="b-${k}"><i class="band"></i>${MED[k]}</span>`).join('')}<span class="b-none"><i class="band"></i>其他</span></div><p class="mut">依 ISO 14726 的分類色，按系統標示。不代表現場管路的實際色標。</p>`):'')
@@ -285,7 +306,7 @@ m.addEventListener('click',e=>{const b=e.target.closest('button,[data-p]');if(!b
   if(z.p)openPid(z.p,cur);else if(z.c)nav('item',z.c);else if(z.s)nav('sfi',z.s);else if(z.u)nav('use',z.u);
   else if(z.k!=null){const y=scrollY;ck=+z.k;if(st.v==='find')go(1);else m.innerHTML=sysPage(z.ks);scrollTo(0,y)}
   else if(z.g!=null){sg=z.g;sysList()}else if(z.da!=null){da=+z.da;dwgList()}else if(z.th){LS.set('th',z.th);theme();const y=scrollY;more();scrollTo(0,y)}
-  else if(z.fav){fav(z.fav);b.textContent=LS.get('fav',[]).includes(z.fav)?'★ 已加入常用':'☆ 加入常用'}else if(z.act==='clr'){LS.set('rec',[]);home()}});
+  else if(z.fav){fav(z.fav);b.textContent=LS.get('fav',[]).includes(z.fav)?'★ 已加入常用':'☆ 加入常用'}else if(z.upd)nav('more');else if(z.act==='chk')latest(1);else if(z.act==='clr'){LS.set('rec',[]);home()}});
 function fav(c){const f=LS.get('fav',[]);LS.set('fav',f.includes(c)?f.filter(x=>x!==c):[c,...f]);star()}
 $('hs').onclick=()=>fav(st.a);$('hb').onclick=back;
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;if(st.v===t){if(t==='find'){q.value='';go(1);q.focus()}scrollTo(0,0)}else nav(t)};
@@ -307,7 +328,7 @@ $('f').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let nd
         if(h.app!=='component-finder'||h.type!=='pid'||h.schema!==1)throw 0;
         const end=h.D.reduce((m,x)=>Math.max(m,x.off+x.len),0);if(f.size!==B+end)throw 0;
         const bufs=[];for(const x of h.D)bufs.push(await f.slice(B+x.off,B+x.off+x.len).arrayBuffer());
-        const nw=h.D.map(x=>({...x,tile:h.tile,built:h.built})),no=new Set(nw.map(x=>x.no)),hs=Object.values(PK).filter(x=>!no.has(x.no)).concat(nw);
+        const nw=h.D.map(x=>({...x,tile:h.tile,built:h.built,...(h.ver?{ver:h.ver}:{})})),no=new Set(nw.map(x=>x.no)),hs=Object.values(PK).filter(x=>!no.has(x.no)).concat(nw);
         try{await db('readwrite',s=>{nw.forEach((x,i)=>s.put(bufs[i],'pid:'+x.no));return s.put(hs,'pids')})}catch(_){err='PID 圖檔存不進這支裝置，請確認儲存空間足夠。';continue}
         setPk(hs);np+=nw.length;continue;
       }
@@ -317,7 +338,7 @@ $('f').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let nd
   }
   navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
   if(nd)use(nd);else if(d)render();else return empty(err||'PID 圖檔已存好，還需要匯入「編碼資料」.json 檔。');
-  if(err||nd||np)note(err||`已匯入${nd?'編碼資料':''}${nd&&np?'和':''}${np?` ${np} 張 PID 圖`:''}。`)};
+  if(err||nd||np)note(err||`已匯入${nd?'編碼資料':''}${nd&&np?'和':''}${np?` ${np} 張 PID 圖`:''}。${newer().length?'但還不是最新版：'+newer().map(x=>x.t).join('、')+'。':''}`)};
 function setPk(hs){PK={};(hs||[]).forEach(h=>PK[h.no]=h)}
 function empty(err){
   document.body.classList.add('nodata');$('hf').hidden=true;$('ht').hidden=false;$('ht').className='row root';$('hs').hidden=true;$('hn').textContent='查編碼';
@@ -329,12 +350,12 @@ function boot(){
   theme();if(DEV){document.title='測試版 查編碼';for(const r of ['hf','ht'])$(r).insertAdjacentHTML('beforeend','<span class="tag">測試版</span>')}
   history.replaceState(st,'');
   addEventListener('popstate',e=>{if(V){shut();const f=after;after=null;if(f)f();return}if(e.state&&e.state.pid){history.back();return}st=e.state&&e.state.v?e.state:{v:'find',a:'',n:0};render();scrollTo(0,st.y||0)});
-  db('readonly',s=>s.get('pids')).then(setPk).catch(()=>{}).then(()=>db('readonly',s=>s.get('data'))).then(j=>j?use(j):empty()).catch(()=>empty());
+  db('readonly',s=>s.get('pids')).then(setPk).catch(()=>{}).then(()=>db('readonly',s=>s.get('data'))).then(j=>j?use(j):empty()).catch(()=>empty()).then(()=>latest());
   if(!('serviceWorker'in navigator))return;
   // 切回 app 時檢查新版；正在查詢、看圖或匯入時不重新載入，等下次閒置再換
   const w=navigator.serviceWorker,had=w.controller;let nu=0;const rl=()=>{if(nu&&!busy&&st.v==='find'&&!q.value&&!$('v').classList.contains('on'))location.reload()};
   w.addEventListener('controllerchange',()=>{if(had){nu=1;rl()}});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){rl();w.getRegistration().then(r=>r&&r.update()).catch(()=>{})}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){rl();if(!busy)latest();w.getRegistration().then(r=>r&&r.update()).catch(()=>{})}});
   w.register('sw.js').then(()=>w.ready).then(()=>{ready='，已可離線使用';if(d&&(st.v==='find'&&!q.value||st.v==='more')){const n=m.querySelector('.warn'),y=scrollY;st.v==='more'?more():home();if(n)m.prepend(n);scrollTo(0,y)}navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{});
 }
 </script>
@@ -380,7 +401,7 @@ function size(){const r=devicePixelRatio||1;V.W=innerWidth;V.Hh=innerHeight;cv.w
 const minZ=()=>Math.min(V.W/V.h.w,(V.Hh-V.top-140)/V.h.h);
 function fit(){V.z=minZ();V.x=(V.W-V.h.w*V.z)/2;V.y=V.top+(V.Hh-V.top-140-V.h.h*V.z)/2;draw()}
 function fitMk(){                                              // 對準有風門的範圍，不從整張圖開始
-  const H=V.h.H,a=k=>H.map(s=>s[k]),x0=Math.min(...a(1))-150,y0=Math.min(...a(2))-150,x1=Math.max(...a(3))+150,y1=Math.max(...a(4))+150,h=V.Hh-V.top-90;
+  const H=V.h.H;if(!H.length)return fit();const a=k=>H.map(s=>s[k]),x0=Math.min(...a(1))-150,y0=Math.min(...a(2))-150,x1=Math.max(...a(3))+150,y1=Math.max(...a(4))+150,h=V.Hh-V.top-90;
   V.z=Math.min(.6,V.W/(x1-x0),h/(y1-y0));V.x=V.W/2-(x0+x1)/2*V.z;V.y=V.top+h/2-(y0+y1)/2*V.z;draw();
 }
 function clamp(){const w=V.h.w*V.z,h=V.h.h*V.z,a=V.W/2,b=V.Hh/2;V.x=Math.min(a,Math.max(a-w,V.x));V.y=Math.min(b,Math.max(b-h,V.y))}
@@ -388,21 +409,23 @@ function zoom(k,px,py){const z=Math.min(2.5,Math.max(minZ()*.8,V.z*k));V.x=px-(p
 function center(s){
   if(s[6]){const f=s[6],b=($('vb').offsetHeight||140)+V.top;V.z=Math.min(.9,V.W/(f[2]-f[0]+60),(V.Hh-b)/(f[3]-f[1]+60));V.x=V.W/2-(f[0]+f[2])/2*V.z;V.y=V.top+(V.Hh-b)/2-(f[1]+f[3])/2*V.z;draw();return}   // 標籤離實際位置遠的圖：標籤和位置一起入鏡
   V.z=Math.max(V.z,.62);const b=$('vb').offsetHeight||140;V.x=V.W/2-(s[1]+s[3])/2*V.z;V.y=(V.top+V.Hh-b)/2-(s[2]+s[4])/2*V.z;draw()}
+const XO=c=>d.X.find(r=>r[0]===c)||MODS.reduce((z,o)=>z||(o.obj?safe(()=>o.obj(c),null):null),null)||undefined;       // 沒有編碼的項目由模組提供
 const linesOf=x=>!x?[]:x[1]===1?[x[0]]:x[4]?x[4].split(' / '):[];
 function select(c,move,from){
-  V.sel=c;const x=c&&d.X.find(r=>r[0]===c),L=linesOf(x);V.hit=c?V.h.H.filter(s=>s[0]===c):[];V.i=0;
+  V.sel=c;const x=c&&XO(c),L=linesOf(x);V.hit=c?V.h.H.filter(s=>s[0]===c):[];V.i=0;
   V.line=new Set(L);V.same=new Set(L.length?d.X.filter(r=>r[4]&&r[4].split(' / ').some(l=>V.line.has(l))).map(r=>r[0]):[]);
   if(V.h.mk)V.same=new Set(c?MODS.flatMap(o=>o.same?safe(()=>o.same(c),[]):[]):[]);
   panel(x,from);if(c&&move&&V.hit[0])center(V.hit[0]);draw();
 }
+const lgOn=()=>{if($('vl')&&V.h.lg)$('vl').onclick=()=>{const f=V.h.lg;center([0,...f,'',f])}};
 function panel(x,from){
   const b=$('vb'),t=V.rt,mk=V.h.mk;
   if(!x&&t){b.innerHTML=`<p style="margin:0"><span class="lg"><i style="--k:#1464ff"></i>吸入</span><span class="lg"><i style="--k:#00a046"></i>排出</span><br><span class="lg sq"><i style="--k:#0a7a35"></i>要開 ${t.o.size}</span><span class="lg sq"><i style="--k:#d00000"></i>要關 ${t.c.size}</span>${t.q.size?`<span class="lg sq"><i style="--k:#b87800"></i>保持開啟 ${t.q.size}</span>`:''}</p>`;return}
-  if(!x){b.innerHTML=from?`<p style="margin:0">${E(from[0])} 沒有標在這張圖上。點圖上的編號可看資料。</p>`:`<p style="margin:0">${mk?'點色塊看說明。位置是示意，以現場為準。':'點圖上的編號可看資料。'}兩指縮放，連點兩下放大。</p>`;return}
+  if(!x){b.innerHTML=from?`<p style="margin:0">${E(from[0])} 沒有標在這張圖上。點圖上的編號可看資料。</p>`:`<p style="margin:0">${mk?'點色塊看說明。位置是示意，以現場為準。':'點圖上的編號可看資料。'}兩指縮放，連點兩下放大。</p>${V.h.lg?'<div class="bs"><button id="vl">看圖例</button></div>':''}`;lgOn();return}
   const on=t?0:[...V.same].filter(c=>c!==x[0]&&V.h.H.some(s=>s[0]===c)).length;
-  b.innerHTML=`<div class="code">${E(x[0])}${t?t.o.has(x[0])?'　<span style="color:#0a7a35">要開</span>':t.c.has(x[0])?'　<span style="color:#c01818">要關</span>':t.q.has(x[0])?'　<span style="color:#8a5a00">保持開啟</span>':'':''}</div><p>${mk?MODS.map(o=>o.tip?safe(()=>o.tip(x),''):'').join(''):E([x[2],KIND[x[1]],x[5]&&'DN '+x[5]].filter(Boolean).join(' · '))}${on&&!mk?`<br>同管線的其他管件：${on} 個（藍框）`:''}</p><div class="bs">${V.hit.length>1?`<button id="vn2">下一處（${V.i+1}/${V.hit.length}）</button>`:'<button id="vc">回到標示處</button>'}<button class="m" id="vd">完整資料</button></div>`;
+  b.innerHTML=`<div class="code">${E(x.t||x[0])}${t?t.o.has(x[0])?'　<span style="color:#0a7a35">要開</span>':t.c.has(x[0])?'　<span style="color:#c01818">要關</span>':t.q.has(x[0])?'　<span style="color:#8a5a00">保持開啟</span>':'':''}</div><p>${mk?MODS.map(o=>o.tip?safe(()=>o.tip(x),''):'').join(''):E([x[2],KIND[x[1]],x[5]&&'DN '+x[5]].filter(Boolean).join(' · '))}${on&&!mk?`<br>同管線的其他管件：${on} 個（藍框）`:''}</p><div class="bs">${V.hit.length>1?`<button id="vn2">下一處（${V.i+1}/${V.hit.length}）</button>`:'<button id="vc">回到標示處</button>'}${V.h.lg?'<button id="vl">圖例</button>':''}<button class="m" id="vd">完整資料</button></div>`;
   if($('vn2')&&V.hit.length>1)$('vn2').onclick=()=>{V.i=(V.i+1)%V.hit.length;center(V.hit[V.i]);panel(x)};else $('vc').onclick=()=>center(V.hit[0]);
-  $('vd').onclick=()=>{if(!(st.v==='item'&&st.a===x[0]))after=()=>nav('item',x[0]);history.back()};
+  lgOn();$('vd').onclick=()=>{if(x.u){if(st.a!==x.u)after=()=>nav('use',x.u)}else if(!(st.v==='item'&&st.a===x[0]))after=()=>nav('item',x[0]);history.back()};
 }
 function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(V)paint()})}
 function tile(l,i){
@@ -420,7 +443,7 @@ function paint(){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=tile(l,y*n+x);if(!t.b)continue;
       const a=Math.round((V.x+x*T*s)*r)/r,b=Math.round((V.y+y*T*s)*r)/r,c=Math.round((V.x+(x*T+t.b.width)*s)*r)/r,e=Math.round((V.y+(y*T+t.b.height)*s)*r)/r;cx.drawImage(t.b,a,b,c-a,e-b)}
   }
-  const box=(s,f,k,w)=>{const p=s[6]?1:Math.max(3,6*V.z),a=V.x+s[1]*V.z-p,b=V.y+s[2]*V.z-p,c=(s[3]-s[1])*V.z+2*p,e=(s[4]-s[2])*V.z+2*p;cx.fillStyle=f;cx.fillRect(a,b,c,e);cx.strokeStyle=k;cx.lineWidth=w;cx.strokeRect(a,b,c,e)};
+  const box=(s,f,k,w)=>{const p=s[6]?1:V.h.mk?2:Math.max(3,6*V.z),a=V.x+s[1]*V.z-p,b=V.y+s[2]*V.z-p,c=(s[3]-s[1])*V.z+2*p,e=(s[4]-s[2])*V.z+2*p;cx.fillStyle=f;cx.fillRect(a,b,c,e);cx.strokeStyle=k;cx.lineWidth=w;cx.strokeRect(a,b,c,e)};
   if(V.rt){const t=V.rt;cx.lineCap=cx.lineJoin='round';cx.lineWidth=Math.max(5,16*V.z);
     for(const [L,k] of [[t.s,'#1464ff99'],[t.d,'#00a04699']]){cx.strokeStyle=k;cx.beginPath();for(const i of L){let up=1;for(const p of t.E[i]){if(!p){up=1;continue}cx[up?'moveTo':'lineTo'](V.x+p[0]*V.z,V.y+p[1]*V.z);up=0}}cx.stroke()}
     for(const s of V.h.H)if(t.o.has(s[0]))box(s,'#00a04633','#0a7a35',3);else if(t.c.has(s[0]))box(s,'#ff3c3c22','#d00000',2);else if(t.q.has(s[0]))box(s,'#ffbe0055','#b87800',3)}
@@ -431,14 +454,14 @@ function paint(){
     cx.font='700 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
     for(const g of G){const t=g.n>1?g.t+' ×'+g.n:g.t,w=cx.measureText(t).width+10;cx.globalAlpha=g.on?1:.28;cx.fillStyle='#fff';cx.fillRect(g.X-w/2-1.5,g.Y-10.5,w+3,21);cx.fillStyle=g.k;cx.fillRect(g.X-w/2,g.Y-9,w,18);cx.fillStyle='#fff';cx.fillText(t,g.X,g.Y+.5)}cx.globalAlpha=1}
   if(V.sel&&!V.rt)for(const s of V.h.H){if(s[0]===V.sel)continue;if(V.line.has(s[0]))box(s,'#ffbe0055','#d97f00',2);else if(V.same.has(s[0]))box(s,'#3c8cff40','#1e64dc',2)}
-  V.hit.forEach((s,i)=>V.rt?box(s,'#0000','#10201f',5):box(s,'#ff3c3c44','#d00000',i===V.i?4:2));
+  V.hit.forEach((s,i)=>V.rt?box(s,'#0000','#10201f',5):box(s,V.h.mk?'#ff3c3c14':'#ff3c3c44','#d00000',i===V.i?4:2));
 }
-const MKC={FD:'#c8141e',F2:'#c8141e',FS:'#c8141e',FX:'#c8141e',SD:'#6a35b8',SH:'#8a5a00',CAV:'#3a5a66'};
+const MKC={FD:'#c8141e',F2:'#c8141e',FS:'#c8141e',FX:'#c8141e',SD:'#6a35b8',SH:'#8a5a00',CAV:'#3a5a66',CA:'#1464c8',CM:'#0a7a35',C:'#8a5a00',RC:'#50636b'};
 function tap(px,py){
   const x=(px-V.x)/V.z,y=(py-V.y)/V.z,R=22/V.z;let b=null,m0=R;
   for(const s of V.h.H){const g=Math.hypot(Math.max(s[1]-x,0,x-s[3]),Math.max(s[2]-y,0,y-s[4]));if(g<m0){m0=g;b=s}}
   if(b&&V.h.mk&&V.z<.75){const n=V.h.H.filter(s=>Math.hypot((s[1]+s[3]-b[1]-b[3])/2,(s[2]+s[4]-b[2]-b[4])/2)*V.z<36);if(n.length>1){V.z=Math.min(1,V.z*2.6);const c=V.top+(V.Hh-V.top-$('vb').offsetHeight)/2;V.x=V.W/2-(b[1]+b[3])/2*V.z;V.y=c-(b[2]+b[4])/2*V.z;draw();return}}   // 色塊疊在一起，先放大再選
-  if(b){select(b[0]);V.i=Math.max(0,V.hit.indexOf(b));panel(d.X.find(r=>r[0]===b[0]));draw()}
+  if(b){select(b[0]);V.i=Math.max(0,V.hit.indexOf(b));panel(XO(b[0]));draw()}
 }
 if(cv.addEventListener){
   let mv=0,lt=0,lp=[0,0],tm=0;
@@ -546,21 +569,39 @@ async function openRoute(c){
 // ---- 風門 ----
 // V：N=甲板→檢修口圖，R=編碼→[甲板,[Ref],位置]（船副整理的圖），H=編碼→[甲板,[檢修口編號],[同房間其他風門]]（原廠檢修口圖），W=疑點
 // 資料在 d.M.engine：D=[編碼,符號,電動,送排,甲板,肋位,舷,控制盒,主垂直區,單線圖沒畫致動器]
-const DT={FD:['防火風門','火警時關閉，擋住火勢沿風管蔓延。'],F2:['防火 CO2 風門','火警時關閉；施放 CO2 時也用來封住風管。'],SD:['煙風門','關閉後擋住煙從風管進出這個房間。'],SH:['關斷風門','關閉後切斷這段風管。'],CAV:['定風量風門','讓這段風管維持固定風量，不是隔離用。']};
+const DT={FD:['防火風門','火警時關閉，擋住火勢沿風管蔓延。','FIRE DAMPER'],FS:['防火關斷風門','火警時關閉，擋住火勢沿風管蔓延；也用來切斷這段風管。','FIRE SHUT OFF DAMPER'],F2:['防火 CO2 風門','火警時關閉；施放 CO2 時也用來封住風管。','FIRE CO2 DAMPER'],SD:['煙風門','關閉後擋住煙從風管進出這個房間。','SMOKE DAMPER'],SH:['關斷風門','關閉後切斷這段風管。','SHUT OFF DAMPER'],CAV:['定風量風門','讓這段風管維持固定風量，不是隔離用。','CONSTANT AIR VOLUME (CAV) DAMPER']};
+const dLeg=r=>DT[r[1]][2]+(r[1]==='CAV'?'':r[2]&&!r[9]?' WITH MOTORIZED ACTUATOR':' WITHOUT MOTORIZED ACTUATOR');       // 單線圖圖例的名稱
 const DV={S:'送風',E:'排風',T:'排出口'},DS={PS:'左舷',SB:'右舷',CL:'中線附近'},DG=[['all','全部'],['F','防火'],['S','煙'],['X','關斷、定風量']];
 const dm=()=>d.M&&d.M.engine,dr=c=>dm()&&dm().D.find(r=>r[0]===c),dk=k=>(dm().K.find(z=>z[0]===k)||['',''])[1],dg=g=>(g.k==='F'?'防火群組 ':'煙風門群組 ')+g.n;
 const dt=r=>r[1][0]==='F'?'F':r[1]==='SD'?'S':'X',dl=r=>{const x=BY.get(r[0]);return x&&x[3]||`${dk(r[4])}，約 #${r[5]} ${DS[r[6]]||''}`};
 const drow=r=>`<button class="rw" data-c="${E(r[0])}"><i class="en-b en-${dt(r)}">${E(r[1])}</i><span><b class="num">${E(r[0])}</b><small>${E([DV[r[3]],dl(r)].filter(Boolean).join(' · '))}</small></span>${GO}</button>`;
-let DF={t:'all',g:0};
+// 船副登錄表：L=[Ref,甲板,類型,處所,用途或編碼,位置,更正前,附註,圖上處數,SFI]。以 Ref 為鍵，和編碼索引分開；沒有 SFI 的裝置只在這裡
+const LT={'Closing device':['通風關閉裝置','C'],'Fire damper':['防火風門','F'],'Damper remote control':['風門遙控','R'],'Ventilation remote control':['通風遙控','R']},LA={A:'起居區',M:'機艙與技術處所'},LG=[['all','全部'],['C','關閉裝置'],['F','防火風門'],['R','遙控']];
+const lt=r=>LT[r[2]]||['只有標籤，沒有符號','C'],lk=k=>({WM:'Wheelhouse mast',BR:'Bridge deck'})[k]||dk(k),lFlow=r=>{const f=/-\s*([ES])\d?$/.exec(r[4]);return r[9]||!f?'':DV[f[1]]},lof=k=>(dv().L||[]).find(r=>r[0]===k);
+const lrow=r=>`<button class="rw" ${r[9]?`data-c="${E(r[9])}"`:`data-u="engine/damper/r/${E(r[0])}"`}><i class="en-b en-r en-${lt(r)[1]+(lt(r)[1]==='C'?r[3]:'')}">${E(r[0])}</i><span><b${r[9]?' class="num"':''}>${E(r[4])}</b><small>${E([lt(r)[0],lFlow(r),LA[r[3]]].filter(Boolean).join(' · '))}</small></span>${GO}</button>`;
+const lobj=k=>{const r=lof(k);return r&&Object.assign(['R:'+r[0]],{t:'Ref. '+r[0],u:'engine/damper/r/'+r[0]})};
+function refPage(k){
+  const r=lof(k);if(!r)return void(m.innerHTML=`<div class="warn">現在的資料檔沒有 Ref. ${E(k)}。</div>`);
+  title('Ref. '+r[0]);cur=lobj(k);const s=(dv().S||{})[r[0]]||[],no=dv().N[r[1]],o=dv().L.filter(q=>q!==r&&q[0].slice(0,3)===r[0].slice(0,3));
+  m.innerHTML=`<h1>${E(r[4])}</h1>`+(PK[no]?`<p class="act"><button class="btn" data-p="${E(no)}">在甲板圖上看</button></p>`:'')
+  +`<dl>${dd([['Ref.',E(r[0])],['Type',`${E(lt(r)[0])}<br>${E(r[2])}`],['Service / original tag',E(r[4])+(r[6]?`<br>船副已更正，原本寫 ${E(r[6])}`:'')],['送排',lFlow(r)],['處所',LA[r[3]]||''],['甲板',E(lk(r[1]))],['位置',/ serving /.test(r[5])?'':E(r[5])],['圖上標出',r[8]>1?r[8]+' 處':''],['船副附註',E(r[7])],['SFI','船副圖沒有列'],['可能的 SFI<br>（待確認）',s.map(cl).join('<br>')]])}</dl>`+(s.length?`<div class="warn" style="margin:14px 0 0">可能的 SFI 是用原廠百葉窗布置圖的處所、送排和位置對出來的，還沒和銘牌核對。${E((dv().SN||{})[r[0]]||'')}</div>`:'')
+  +(o.length?sec(`同樣標 ${E(r[0].slice(0,3))} 的項目（${o.length}）`,li(o.map(lrow))):'')+'<p class="mut" style="margin-top:24px">Ref. 是船副圖上的編號，不是 SFI。圖上符號旁的 A 是起居區、M 是機艙與技術處所，不代表電動或手動。尚未經現場核對。</p>';
+}
+function refList(){
+  const L=dv().L,a=L.filter(r=>DF.l==='all'||lt(r)[1]===DF.l);
+  return [...new Set(L.map(r=>r[1]))].map(k=>[k,a.filter(r=>r[1]===k)]).filter(z=>z[1].length).map(([k,z])=>sec(`${E(lk(k))}（${z.length}）`,(PK[dv().N[k]]?`<div class="chips en-m"><button data-dk="${E(dv().N[k])}">甲板圖</button></div>`:'')+li(z.map(lrow)))).join('');
+}
+let DF={t:'all',g:0,l:'all'};
 function dampers(){
-  const M=dm(),a=M.D.filter(r=>DF.t==='all'||dt(r)===DF.t),n=t=>t==='all'?M.D.length:M.D.filter(r=>dt(r)===t).length,map=k=>{const N=dv().N||{},a=[[N[k],'甲板圖'],[k==='T'&&N.WM,'桅桿圖'],[N['h'+k],'檢修口原廠圖'],[M.N[k],k==='E'?'剖面圖':'空調單線圖']].filter(z=>PK[z[0]]);return a.length?`<div class="chips en-m">${a.map(z=>`<button data-dk="${E(z[0])}">${z[1]}</button>`).join('')}</div>`:''};
+  const at=st.a.split('/');if(at[2]==='r'&&at[3])return refPage(at[3]);cur=null;if(!dv().L&&DF.g===2)DF.g=0;
+  const M=dm(),a=M.D.filter(r=>DF.t==='all'||dt(r)===DF.t),n=t=>t==='all'?M.D.length:M.D.filter(r=>dt(r)===t).length,map=k=>{const N=dv().N||{},a=[[N[k],'甲板圖'],[N['h'+k],'檢修口原廠圖'],[M.N[k],k==='E'?'剖面圖':'空調單線圖']].filter(z=>PK[z[0]]);return a.length?`<div class="chips en-m">${a.map(z=>`<button data-dk="${E(z[0])}">${z[1]}</button>`).join('')}</div>`:''};
   const byDeck=()=>M.K.map(([k,t])=>[k,t,a.filter(r=>r[4]===k)]).filter(z=>z[2].length).map(z=>sec(E(z[1])+`（${z[2].length}）`,map(z[0])+li(z[2].map(drow)))).join('');
   const byBox=()=>Object.values(M.G).sort((p,q)=>p.k<q.k?-1:p.k>q.k?1:p.n-q.n).map(g=>[g,a.filter(r=>g.D.includes(r[0]))]).filter(z=>z[1].length).map(([g,r])=>sec(dg(g),`<dl class="en-box">${boxRows(g)}</dl>`+li(r.map(drow)))).join('')||'<p class="mut">這一類沒有控制盒。</p>';
-  m.innerHTML=`<div class="chips">${DG.map(t=>`<button data-dt="${t[0]}" aria-pressed="${DF.t===t[0]}">${t[1]} ${n(t[0])}</button>`).join('')}</div><div class="seg3"><button data-dg="0" aria-pressed="${!DF.g}">依甲板</button><button data-dg="1" aria-pressed="${!!DF.g}">依控制盒</button></div>`
-  +(DF.g?'':Object.values(M.N).some(no=>PK[no])?'':'<p class="mut">匯入新的 PID 圖檔後，可以看每層甲板的風門圖和檢修口圖。</p>')+(DF.g?byBox():byDeck())
+  m.innerHTML=`<div class="chips">${DF.g===2?LG.map(t=>`<button data-lt="${t[0]}" aria-pressed="${DF.l===t[0]}">${t[1]} ${t[0]==='all'?dv().L.length:dv().L.filter(r=>lt(r)[1]===t[0]).length}</button>`).join(''):DG.map(t=>`<button data-dt="${t[0]}" aria-pressed="${DF.t===t[0]}">${t[1]} ${n(t[0])}</button>`).join('')}</div><div class="seg3"><button data-dg="0" aria-pressed="${!DF.g}">依甲板</button><button data-dg="1" aria-pressed="${DF.g===1}">依控制盒</button>${dv().L?`<button data-dg="2" aria-pressed="${DF.g===2}">依 Ref.</button>`:''}</div>`+(DF.g===2?'<p class="mut">船副圖上的全部通風裝置，沒有 SFI 的也在這裡。</p>':'')
+  +(DF.g?'':Object.values(M.N).some(no=>PK[no])?'':'<p class="mut">匯入新的 PID 圖檔後，可以看每層甲板的風門圖和檢修口圖。</p>')+(DF.g===2?refList():DF.g?byBox():byDeck())
   +(M.F.length&&DF.t!=='S'&&DF.t!=='X'&&!DF.g?sec('只出現在消防圖',li(M.F.map(row))+'<p class="mut">空調圖和控制圖都沒有這幾個，位置待現場確認。</p>'):'')
   +'<p class="mut" style="margin-top:24px">依圖面整理，尚未經現場核對。火警處置以船上程序為準。</p>';
-  m.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{DF.t=b.dataset.dt;dampers()});m.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{DF.g=+b.dataset.dg;dampers()});m.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>openPid(b.dataset.dk,null));
+  m.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{DF.t=b.dataset.dt;dampers()});m.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{DF.l=b.dataset.lt;dampers()});m.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{DF.g=+b.dataset.dg;dampers()});m.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>openPid(b.dataset.dk,null));
 }
 const cl=c=>BY.has(c)?`<button class="link" data-c="${E(c)}">${E(c)}</button>`:E(c),dd=R=>R.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 const boxRows=g=>dd(g.k==='F'?[['Local Control Group',`${E(g.l)}<br>${cl(g.lt)}`],['Remote Control Group',`${E(g.r)}<br>${cl(g.rt)}`]]:[['開關',`${E(g.l)}<br>${cl(g.lt)}`]]);
@@ -579,14 +620,17 @@ function damperCard(x){
   if(b)return sec(dg(b)+(b.k==='F'?b.lt===c?' · Local Control Group':' · Remote Control Group':' 開關'),`<dl class="en-box">${dd(b.k==='F'?[[b.lt===c?'這一盒':'Local Control Group',E(b.l)],[b.rt===c?'這一盒':'Remote Control Group',E(b.r)]]:[['位置',E(b.l)]])}</dl><p>${b.k==='F'?'按紅色緊急停止按鈕，整組風門一起關。盒上有每個風門的開、關指示燈。':'轉到 OFF 會切斷電源，這組風門關閉。'}</p>`+li(b.D.map(q=>drow(dr(q)))))+vRef(c);
   const r=dr(c);if(!r)return'';const T=DT[r[1]],g=M.G[r[7]],er=r[4]==='E',no=M.N[r[4]];
   const how=g?g.k==='F'?'從下面任一個盒按紅色緊急停止按鈕，整組一起關。':'把房間內的開關轉到 OFF，整組一起關。':er?'停止對應的風機，風門就會關。啟動風機時會先開風門，收到「已開」訊號後風機才轉。':'';
-  return vRef(c)+(PK[no]?`<p class="act"><button class="btn alt" data-p="${E(no)}">${er?'看剖面圖':'看空調單線圖'}</button></p>`:'')+sec(T[0],`<p>${T[1]}</p><dl>${dd([['用在',DV[r[3]]&&DV[r[3]]+(r[8]?`，主垂直區 ${r[8]}`:'')],['大約位置',x[3]||vr(c)?'':E(dl(r))],['動作方式',r[1]==='CAV'?'':r[2]?'電動':'手動'],['沒電時',r[2]?'關閉':''],['怎麼關',how],['啟動盤',er?E(M.er):'']])}</dl>${vWarn(c)}${M.T[c]?`<div class="warn" style="margin:14px 0 0">${E(M.T[c])}</div>`:''}${r[9]?'<p class="mut">單線圖沒有畫電動符號，但控制箱線路圖和電纜清單都有接電。</p>':''}`)
+  return vRef(c)+(PK[no]?`<p class="act"><button class="btn alt" data-p="${E(no)}">${er?'看剖面圖':'看空調單線圖'}</button></p>`:'')+sec(T[0],`<p>${T[1]}</p><dl>${dd([['圖例名稱',E(dLeg(r))],['用在',DV[r[3]]&&DV[r[3]]+(r[8]?`，主垂直區 ${r[8]}`:'')],['大約位置',x[3]||vr(c)?'':E(dl(r))],['動作方式',r[1]==='CAV'?'':r[2]?'電動':'手動'],['沒電時',r[2]?'關閉':''],['怎麼關',how],['啟動盤',er?E(M.er):'']])}</dl>${vWarn(c)}${M.T[c]?`<div class="warn" style="margin:14px 0 0">${E(M.T[c])}</div>`:''}${r[9]?'<p class="mut">單線圖沒有畫電動符號，但控制箱線路圖和電纜清單都有接電。</p>':''}`)
   +(g?sec(dg(g),`<dl class="en-box">${boxRows(g)}</dl>`+(g.D.length>1?fold(`同組的其他風門（${g.D.length-1}）`,li(g.D.filter(q=>q!==c).map(q=>drow(dr(q))))):'')):'');
 }
 const same=c=>{const r=dr(c),g=r&&dm().G[r[7]];return g?g.D.filter(q=>q!==c):[]};
 const vTip=c=>{const R=vr(c),K=vh(c);return (R?`<br>Ref. ${E(R[1].join('、'))}`:'')+(K?`<br>檢修口 ${K[1].map(E).join(' 或 ')}`:'')};
-const tip=x=>{const r=dr(x[0]);if(!r){const b=dm()&&Object.values(dm().G).find(g=>g.rt===x[0]||g.lt===x[0]);return b?`${dg(b)} · ${b.k==='F'?b.lt===x[0]?'Local Control Group':'Remote Control Group':'開關'}${vTip(x[0])}`:vr(x[0])?'只出現在消防圖的防火風門'+vTip(x[0]):''}const g=dm().G[r[7]];return E([DT[r[1]][0],DV[r[3]],r[1]==='CAV'?'':r[2]?'電動':'手動'].filter(Boolean).join(' · '))+`<br>${E(dl(r))}`+vTip(x[0])+(g?`<br>${dg(g)}：${g.r?'Local ':''}${E(g.l)}${g.r?'；Remote '+E(g.r):''}`:'')};
-mod({id:'engine',dept:'機艙',tools:[{id:'transfer',name:'燃油駁運路徑',desc:'選來源艙和目的艙，看要開、要關的閥',icon:'<path d="M3 12h4m10 0h4"/><circle cx="12" cy="12" r="5"/><path d="m10.5 9.5 3.5 2.5-3.5 2.5z"/>',ready:()=>!!(d.R&&d.R.length),view:()=>route(0)},{id:'damper',name:'風門',desc:'找風門和檢修口的位置，看從哪裡關',icon:'<path d="M3 6h18M3 18h18"/><path d="m7 16 10-8"/><circle cx="12" cy="12" r="1.6"/>',ready:()=>!!dm(),view:dampers}],card:damperCard,same,tip,
-  search:t=>{const u=t.trim().toLowerCase();if(!dm()||!/^(\d{3}[a-z]?|\d{3,4}\.511\.\d\d)$/.test(u))return'';const a=dm().D.filter(r=>(vr(r[0])||[0,[]])[1].some(k=>k===u||k.slice(0,3)===u)||(vh(r[0])||[0,[]])[1].includes(u));return a.length?sec('風門檢修口',li(a.map(drow))):''}});
+const tip=x=>{if(x.u){const r=lof(x[0].slice(2));return r?E(r[4])+'<br>'+E([lt(r)[0],lFlow(r),LA[r[3]]].filter(Boolean).join(' · '))+(r[6]?`<br>船副已更正，原本寫 ${E(r[6])}`:''):''}const r=dr(x[0]);if(!r){const b=dm()&&Object.values(dm().G).find(g=>g.rt===x[0]||g.lt===x[0]);return b?`${dg(b)} · ${b.k==='F'?b.lt===x[0]?'Local Control Group':'Remote Control Group':'開關'}${vTip(x[0])}`:vr(x[0])?'只出現在消防圖的防火風門'+vTip(x[0]):''}const g=dm().G[r[7]];return E([DT[r[1]][0],DV[r[3]],r[1]==='CAV'?'':r[2]?'電動':'手動'].filter(Boolean).join(' · '))+`<br><span class="en-lg">${E(dLeg(r))}</span><br>${E(dl(r))}`+vTip(x[0])+(g?`<br>${dg(g)}：${g.r?'Local ':''}${E(g.l)}${g.r?'；Remote '+E(g.r):''}`:'')};
+mod({id:'engine',dept:'機艙',tools:[{id:'transfer',name:'燃油駁運路徑',desc:'選來源艙和目的艙，看要開、要關的閥',icon:'<path d="M3 12h4m10 0h4"/><circle cx="12" cy="12" r="5"/><path d="m10.5 9.5 3.5 2.5-3.5 2.5z"/>',ready:()=>!!(d.R&&d.R.length),view:()=>route(0)},{id:'damper',name:'風門',desc:'找風門和檢修口的位置，看從哪裡關',icon:'<path d="M3 6h18M3 18h18"/><path d="m7 16 10-8"/><circle cx="12" cy="12" r="1.6"/>',ready:()=>!!dm(),view:dampers}],card:damperCard,same,tip,obj:c=>c.slice(0,2)==='R:'?lobj(c.slice(2)):null,
+  search:t=>{const u=t.trim().toLowerCase(),L=dv().L||[];if(!dm())return'';
+    if(/^\d{3,4}\.511\.\d\d$/.test(u)){const a=dm().D.filter(r=>(vh(r[0])||[0,[]])[1].includes(u));return a.length?sec('風門檢修口',li(a.map(drow))):''}
+    const w=u.split(/\s+/),a=/^\d{3}[a-z]?$/.test(u)?L.filter(r=>r[0]===u||r[0].slice(0,3)===u):/[a-z]{3}/.test(u)?L.filter(r=>!r[9]&&w.every(k=>(r[4]+' '+r[2]).toLowerCase().includes(k))):[];
+    return a.length?sec(`通風裝置 Ref.（${a.length}）`,li(a.slice(0,12).map(lrow))+(a.length>12?fold(`其他 ${a.length-12} 筆`,li(a.slice(12).map(lrow))):'')):''}});
 </script>
 <script>
 // 電機模組：電源、電纜、IAS 點位查詢。資料在 d.M.eto（eto_build.py 產生），編碼規則也在資料裡，這裡不寫任何盤號或圖號
