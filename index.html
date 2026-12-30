@@ -115,13 +115,6 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .path-cls{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
 .path-ft{margin-top:24px}
 .path-act{display:grid;gap:10px}
-.proc-w{display:flex;gap:10px;border-left-width:6px;margin-bottom:10px}.proc-w>div{flex:1;min-width:0;overflow-wrap:anywhere}.proc-w>b{flex:none;font-size:14px;line-height:1.7}.proc-D{border-left-color:var(--shut)}.proc-D>b{color:var(--shut)}.proc-N>b,.proc-W>b,.proc-I>b{color:var(--hold)}
-.proc-p{margin-top:4px;overflow-wrap:anywhere;font-size:12.5px;line-height:1.35;color:var(--mut)}.proc-p b{font-weight:600;margin-right:6px}
-.proc-l li{display:flex;gap:12px;padding:12px 14px}.proc-l li>div{min-width:0;flex:1;line-height:1.6}.proc-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--card);display:grid;place-items:center;font:700 16px/1 var(--num)}.proc-k{flex:none;width:9px;height:9px;margin:9px 4px 0;border-radius:50%;background:var(--mut)}
-.proc-c{border:0;background:none;padding:3px 0;color:var(--acc);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.proc-u{border-bottom:2px dotted var(--mut);font-weight:700}
-.proc-l li>div b,.proc-l li>div span,.proc-w div b{display:inline}.proc-l li>div b.proc-v{display:block;font-size:18px}.proc-f{margin:0;border-top:1px solid var(--line)}.proc-f summary{color:var(--ink)}.proc-f>div{padding:0 0 14px;line-height:1.6}h2.proc-h{font-size:20px;color:var(--ink);scroll-margin-top:72px}
-.proc-c.proc-u{text-decoration:none;border-bottom:2px dotted var(--acc);padding-bottom:0}.proc-o{min-height:46px;margin:0 0 10px}
-.vb .proc-g{max-height:34vh;overflow-y:auto;color:#10201f;line-height:1.55}.vb .proc-g small{color:#50636b;font-size:13px}.vb .proc-t{font-size:17px}.vb .proc-x{color:#c01818}.vb button.proc-c{flex:none;min-height:0;border:0;border-radius:0;color:#0b5f76;font-size:inherit;padding:2px 0}.vb button.proc-c.proc-u{border-bottom:2px dotted #0b5f76}.vb .bs button:disabled{opacity:.4}
 </style></head><body>
 <header id="hd">
 <div class="row" id="hf"><label class="sb"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="編碼、名稱或艙號" aria-label="輸入編碼、名稱或艙號"></label><button id="cl">清除</button></div>
@@ -819,58 +812,6 @@ async function pathPid(no,t,c){
 }
 const pathCard=x=>{const z=pd()&&pd().iso.find(z=>z.eq===x[0]);return z?sec('保養隔離',li([`<button class="rw" data-u="path/iso/${z.id}"><span><b>${E(z.t)}</b><small>要停、要關、要開的項目</small></span>${GO}</button>`])):''};
 mod({id:'path',dept:'機艙',tools:[{id:'lo',name:'LO 駁運路徑',desc:'選來源和目的，看要開、要關的閥',icon:'<path d="M12 3c3.5 4.5 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0C6.500 10.300 8.500 7.500 12 3z"/><path d="M9.500 13.500h5m-2-2 2 2-2 2"/>',ready:()=>!!pd(),view:pathLo},{id:'iso',name:'設備隔離',desc:'選要保養的設備，看停機、斷電和要關的閥',icon:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.500v2"/>',ready:()=>!!pd(),view:pathIso}],card:pathCard});
-</script>
-<script>
-// 操作步驟：內容在 d.M.proc，由 proc_build.py 產生。以設備自己的 PID 為主：點編碼就在圖上標出。[[編碼|文字]]，[[?標示]] 沒有本船編碼
-const prD=()=>d.M&&d.M.proc,PRW={D:'危險',W:'警告',I:'重要',N:'安全'};
-const prT=t=>E(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[\[(\?)?([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,u,c,n)=>{const l=(n?n+' ':'')+(u?c:`<span class="num">${c}</span>`),k=u?' proc-u':'';return prAt(c).length?`<button class="proc-c${k}" data-pj="${c}">${l}</button>`:!u&&BY.has(c)?`<button class="proc-c" data-c="${c}">${l}</button>`:`<span class="proc-u">${l}</span>`});
-// 設備 PID：找元件位置、開圖、逐步播放
-let prG=null;                                                    // 目前這份的 pid 欄位
-const prOn=()=>prG&&PK[prG.no],prAt=c=>{const h=prOn();return !h?[]:prG.at[c]?[[c,...prG.at[c]]]:h.H.filter(s=>s[0]===c)};
-const prCs=t=>[...t.matchAll(/\[\[\??([^\]|]+)/g)].map(z=>z[1]);
-const prSl=s=>[...(s.w||[]).map(w=>({w:PRW[w[0]],x:w[1],g:w[2]})),...s.i.map((i,n)=>s.k==='n'?{b:i[0]+(i[3]?` · [[${i[3]}]]`:''),x:i[1],g:i[2]}:s.k==='f'?{b:i[0],x:i[1],g:i[2]}:{n:s.k==='s'?n+1:0,x:i[0],g:i[1]})];
-function prFit(S,z){
-  const h=V.Hh-V.top-$('vb').offsetHeight,x0=Math.min(...S.map(s=>s[1])),y0=Math.min(...S.map(s=>s[2])),x1=Math.max(...S.map(s=>s[3])),y1=Math.max(...S.map(s=>s[4]));
-  V.z=Math.min(z,V.W/(x1-x0+60/z),h/(y1-y0+60/z));V.x=V.W/2-(x0+x1)/2*V.z;V.y=V.top+h/2-(y0+y1)/2*V.z;draw();
-}
-async function prOpen(p,k,j,c){
-  await openPid(p.pid.no,null);if(!V||V.h.no!==p.pid.no)return;V.pr={p,k,j};prFit([[0,...p.pid.box]],p.pid.z);if(k!=null)prStep(c);
-}
-function prStep(c){                                              // c：只看這一個元件
-  const {p,k,j}=V.pr,s=p.S[k],A=prSl(s),a=A[j],b=$('vb'),S=[...new Set(prCs((a.b||'')+a.x))].flatMap(prAt);
-  V.sel=null;V.line=V.same=new Set();V.hit=S;V.i=c?S.findIndex(z=>z[0]===c):-1;
-  b.innerHTML=`<div class="proc-g"><small>${E(s.h)}　${j+1}/${A.length}</small><div class="proc-t">${a.w?`<b class="proc-x">${a.w}　</b>`:a.n?`<b>步驟 ${a.n}　</b>`:''}${a.b?`<b>${prT(a.b)}</b><br>`:''}${prT(a.x)}</div><small>PDF p.${a.g.join('、')}${S.length?'':'　這一項沒有標在圖上'}</small></div><div class="bs">${c&&BY.has(c)?'<button data-pq="c">完整資料</button>':''}<button data-pq="-1"${j?'':' disabled'}>上一項</button><button class="m" data-pq="1"${j<A.length-1?'':' disabled'}>下一項</button></div>`;
-  b.querySelectorAll('[data-pj]').forEach(z=>z.onclick=()=>prStep(z.dataset.pj));b.querySelectorAll('.proc-g [data-c]').forEach(z=>z.disabled=true);
-  b.querySelectorAll('[data-pq]').forEach(z=>z.onclick=()=>{if(z.dataset.pq==='c'){after=()=>nav('item',c);history.back()}else{V.pr.j+=+z.dataset.pq;prStep()}});
-  const q=c?prAt(c):S;if(q.length)prFit(q,p.pid.z);else draw();
-}
-// 點圖上其他編號會換掉說明，補一個按鈕回到原來的步驟
-if(typeof MutationObserver==='function')new MutationObserver(()=>{const b=$('vb');if(!V||!V.pr||V.pr.k==null||b.querySelector('.proc-g,.proc-b'))return;b.insertAdjacentHTML('beforeend','<div class="bs"><button class="proc-b">回到步驟</button></div>');b.querySelector('.proc-b').onclick=()=>prStep()}).observe($('vb'),{childList:true});
-const prP=(p,g)=>`<div class="proc-p"><b>PDF p.${g.join('、')}</b><span>${E(p.f)}</span></div>`,prW=(p,a)=>(a||[]).map(w=>`<div class="warn proc-w proc-${w[0]}"><b>${PRW[w[0]]}</b><div>${prT(w[1])}${prP(p,w[2])}</div></div>`).join('');
-const prS={
-  s:(p,i,n)=>`<b class="proc-n">${n+1}</b><div>${prT(i[0])}${prP(p,i[1])}</div>`,
-  c:(p,i)=>`<i class="proc-k"></i><div>${prT(i[0])}${prP(p,i[1])}</div>`,
-  n:(p,i)=>`<div>${prT(i[0])}${i[3]?' · '+prT(`[[${i[3]}]]`):''}<b class="proc-v">${E(i[1])}</b>${prP(p,i[2])}</div>`};
-prS.t=prS.c;
-const prRow=p=>`<button class="rw" data-u="proc/steps/${p.id}"><span><b>${E(p.t)}</b><small>${E(p.s)}</small></span>${GO}</button>`;
-function procView(){
-  const id=String(st.a).split('/')[2],p=prD().P.find(p=>p.id===id);prG=p&&p.pid;
-  if(!p)return void(m.innerHTML=li(prD().P.map(prRow))+'<p class="mut">從 manual 整理的重點，不能取代船上程序和正式 manual。</p>');
-  title(p.t);
-  m.innerHTML=`<h1>${E(p.t)}</h1><p class="mut">${E(p.s)}</p><div class="warn"><b>以船上程序和正式 manual 為準。</b>這是從 manual 整理的重點，尚未經現場驗證。</div>`
-  +(prOn()?`<button class="btn" data-pv="">${svg(TABS[2][2])}看設備 PID</button>`:'<p class="mut">匯入 PID 圖檔後，步驟可以直接在設備 PID 上看。</p>')+`<p class="mut">${E(p.pid.t)}。${E(p.pid.src)}。</p>`
-  +`<div class="chips">${p.S.map((s,i)=>`<button data-pr="${i}">${E(s.h)}</button>`).join('')}</div><h2>安全警告</h2>${prW(p,p.w)}<p class="mut">點有底線的編號，會在設備 PID 上標出。<span class="proc-u">虛線</span>是廠家標示，沒有本船編碼。</p>`
-  +p.S.map((s,i)=>`<h2 class="proc-h" id="pr${i}">${E(s.h)}</h2>${prOn()&&prSl(s).some(a=>prCs((a.b||'')+a.x).some(c=>prAt(c).length))?`<button class="btn alt proc-o" data-pv="${i}">在 PID 上看這一節</button>`:''}${prW(p,s.w)}`
-    +(s.k==='f'?s.i.map((z,n)=>`<details class="proc-f" data-pk="${i}/${n+(s.w||[]).length}"><summary>${E(z[0])}</summary><div>${prT(z[1])}${prP(p,z[2])}</div></details>`).join(''):`<ul class="proc-l">${s.i.map((z,n)=>`<li data-pk="${i}/${n+(s.w||[]).length}">${prS[s.k](p,z,n)}</li>`).join('')}</ul>`)
-    +(s.m?`<p class="mut">${prT(s.m)}</p>`:'')).join('')
-  +`<p class="mut" style="margin-top:24px">來源：${E(p.f)}，共 ${p.n} 頁。頁碼是 PDF 頁碼，不是紙本頁碼。編碼對照依 PID。</p>`;
-  m.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>b.dataset.pv===''?prOpen(p):prOpen(p,+b.dataset.pv,0));
-  m.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{const r=b.closest('[data-pk]'),[k,j]=r?r.dataset.pk.split('/'):[];if(r)prOpen(p,+k,+j,b.dataset.pj);else prOpen(p).then(()=>{if(V&&V.pr){V.hit=prAt(b.dataset.pj);prFit(V.hit,p.pid.z)}})});
-  m.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>$('pr'+b.dataset.pr).scrollIntoView());
-}
-mod({id:'proc',dept:'機艙',tools:[{id:'steps',name:'操作步驟',desc:'從 manual 整理的步驟、正常數值和異常處理',icon:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.500 6 1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/>',ready:()=>!!prD(),view:procView}],
-  card:x=>{const a=prD()?prD().P.filter(p=>p.eq.includes(x[0])):[];return a.length?sec('操作步驟',li(a.map(prRow))):''},
-  search:t=>{const w=t.toLowerCase().split(/\s+/),a=prD()&&/\D{2}/.test(t)?prD().P.filter(p=>w.every(k=>(p.kw+' '+p.t).toLowerCase().includes(k))):[];return a.length?sec('操作步驟',li(a.map(prRow))):''}});
 </script>
 <script>boot()</script>
 </body></html>
