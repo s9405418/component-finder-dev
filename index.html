@@ -38,6 +38,7 @@ ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid va
 li{padding:11px 14px;overflow-wrap:anywhere}li+li{border-top:1px solid var(--line)}li b{display:block;font-weight:600}li b.num{font-size:20px;line-height:1.25;font-weight:700}li small{display:block;color:var(--mut);font-size:14.5px;line-height:1.4}
 li:has(>.rw){padding:0}.rw{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 14px 10px 10px;cursor:pointer}.rw:active{background:var(--sel)}.rw:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .rw>span{flex:1;min-width:0}.rw>svg{width:18px;height:18px;color:var(--mut)}@media(hover:hover){.rw:hover{background:var(--sel)}}
+.rw.no,.rw.na{cursor:default}.rw.na,.rw.na:hover,.rw.na:active{background:none}.rw.no,.rw.no:hover,.rw.no:active{background:var(--bg)}.rw.no b{font-weight:400;color:var(--mut)}.rw.no .band{opacity:.45}.rw.no em{flex:none;font-style:normal;font-size:13.5px;color:var(--mut)}
 .fil{width:100%;height:46px;margin-bottom:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-size:15px}.chips button[aria-pressed=true]{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:600}
@@ -66,7 +67,7 @@ details{margin-top:12px}summary{padding:11px 0;color:var(--acc);font-weight:600;
 #tabs button{flex:1;max-width:140px;min-height:54px;border:0;border-radius:12px;background:none;color:var(--mut);font-size:12.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 #tabs button svg{padding:2px 0;width:52px;height:30px;border-radius:15px}#tabs [aria-current]{color:var(--ink);font-weight:700}#tabs [aria-current] svg{background:var(--bar);color:var(--amb)}
 body.nodata #tabs,body.kb #tabs{display:none}
-@media(min-width:900px){#tabs{top:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:8px;border:0;border-right:1px solid var(--line);padding:76px 8px}#tabs button{flex:none;min-height:66px}body:not(.nodata) header,body:not(.nodata) main{margin-left:96px;max-width:none}body:not(.nodata) main>*{max-width:720px;margin-left:auto;margin-right:auto}main{padding-bottom:48px}}
+@media(min-width:900px){#tabs{top:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:8px;border:0;border-right:1px solid var(--line);padding:76px 8px}#tabs button{flex:none;min-height:66px}body:not(.nodata) header,body:not(.nodata) main{margin-left:96px;max-width:none}body:not(.nodata) main{padding-left:max(16px,calc((100% - 816px)/2));padding-right:max(16px,calc((100% - 816px)/2))}main{padding-bottom:48px}}
 /* 看圖 */
 #v{position:fixed;inset:0;z-index:9;background:#fff;color:#0e1f25;display:none}#v.on{display:block}body.pid{overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -107,6 +108,7 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .path-w{margin:14px 0 0}.path-w p{margin:0}.path-w p+p{margin-top:8px}.path-ms{margin-top:28px}.path-ms b{display:block;margin-bottom:6px}
 .path-cls{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
 .path-ft{margin-top:24px}
+.path-act{display:grid;gap:10px}
 .proc-w{display:flex;gap:10px;border-left-width:6px;margin-bottom:10px}.proc-w>div{flex:1;min-width:0;overflow-wrap:anywhere}.proc-w>b{flex:none;font-size:14px;line-height:1.7}.proc-D{border-left-color:var(--shut)}.proc-D>b{color:var(--shut)}.proc-N>b,.proc-W>b,.proc-I>b{color:var(--hold)}
 .proc-p{margin-top:4px;overflow-wrap:anywhere;font-size:12.5px;line-height:1.35;color:var(--mut)}.proc-p b{font-weight:600;margin-right:6px}
 .proc-l li{display:flex;gap:12px;padding:12px 14px}.proc-l li>div{min-width:0;flex:1;line-height:1.6}.proc-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--card);display:grid;place-items:center;font:700 16px/1 var(--num)}.proc-k{flex:none;width:9px;height:9px;margin:9px 4px 0;border-radius:50%;background:var(--mut)}
@@ -162,7 +164,7 @@ let sq=0;function seen(c){clearTimeout(sq);LS.set('rec',[c,...LS.get('rec',[]).f
 
 // ---- 卡片 ----
 const dwg=(i,s)=>dw(...d.D[i]);
-function dw(n,t){const s=n.slice(8,11),b=`<i class="band ${bc(s)}"></i><span><b>${E(t||n)}</b><small class="num">${E(n)}</small></span>`;return PK[n]?`<button class="rw" data-p="${E(n)}">${b}${GO}</button>`:`<div class="rw" style="cursor:default">${b}</div>`}
+function dw(n,t){const s=n.slice(8,11),b=`<i class="band ${bc(s)}"></i><span><b>${E(t||n)}</b><small class="num">${E(n)}</small></span>`;return PK[n]?`<button class="rw" data-p="${E(n)}">${b}${GO}</button>`:`<div class="rw ${Object.keys(PK).length?'no':'na'}">${b}${Object.keys(PK).length?'<em>無圖檔</em>':''}</div>`}   // 完全沒匯入圖檔時不逐列標示
 const row=c=>{const x=BY.get(c);if(!x)return sysRow(c);const s=sf(x);return `<button class="rw" data-c="${E(c)}"><i class="band ${bc(s)}"></i><span><b class="num">${E(c)}</b><small>${E(d.S[s][0])}${x[2]?' · '+E(x[2]):''}${x[5]?' · DN '+E(x[5]):''}</small></span>${GO}</button>`};
 const sysRow=s=>`<button class="rw" data-s="${s}"><i class="band ${bc(s)}"></i><b class="num" style="font-size:22px;min-width:42px">${s}</b><span><b>${E(d.S[s][0])}</b></span>${GO}</button>`;
 const sec=(t,h)=>`<h2>${t}</h2>${h}`,more60=a=>li(a.slice(0,60).map(x=>row(x[0])));
@@ -696,10 +698,12 @@ function pathLo(){
   if(r){
     const i=r.f.indexOf(r.p),k=j=>r.p&&j>i?'#0a9a48':'#1464ff',op=r.f.filter(c=>popen(r,c)),br=r.q.filter(c=>!r.f.includes(c)),nd=(t,c,x)=>`<li class="${x||''}" style="--k:${c}"><div class="nd">${t}</div></li>`,z=p=>E(p[1])+` <small class="path-nm">${E(p[2])}</small>`;
     const hold=c=>`<li style="--k:#0a9a48"><span class="gl ho">${VO}</span>${pbtn(c,'','保持開','ho')}</li>`;
-    const it=(c,j)=>c===r.p?nd(E(px(c)[2]||c),'#0a9a48','pu'):op.includes(c)?`<li style="--k:${k(j)}"><span class="gl op">${VO}</span>${pbtn(c,'','開','op')}</li>`:r.q.includes(c)?hold(c):`<li class="path-by" style="--k:${k(j)}"><button data-pv="${E(c)}"><b class="num">${E(c)}</b> ${psub(c)}</button></li>`;
-    h=(R[1]?`<div class="opt"><label>流量計<select id="py"><option value="0">經過</option><option value="1"${PL.y?' selected':''}>旁通</option></select></label></div>`:'')
+    const pu=c=>r.src&&r.x?nd('軟管 <small class="path-nm">圖面沒有畫</small>','#1464ff')+nd(`移動式廢油泵 <small class="path-nm num">${E(c)}</small>`,'#0a9a48','pu')+nd('軟管 <small class="path-nm">圖面沒有畫</small>','#0a9a48'):nd(E(px(c)[2]||c),'#0a9a48','pu');
+    const it=(c,j)=>c===r.p?pu(c):op.includes(c)?`<li style="--k:${k(j)}"><span class="gl op">${VO}</span>${pbtn(c,'','開','op')}</li>`:r.q.includes(c)?hold(c):`<li class="path-by" style="--k:${k(j)}"><button data-pv="${E(c)}"><b class="num">${E(c)}</b> ${psub(c)}</button></li>`;
+    const al=r.alt||['流量計','經過','旁通'],bt=(id,no,t)=>`<button class="btn" id="${id}"${PK[no]?'':' disabled'}>${t}</button>`;
+    h=(R[1]?`<div class="opt"><label>${E(al[0])}<select id="py"><option value="0">${E(al[1])}</option><option value="1"${PL.y?' selected':''}>${E(al[2])}</option></select></label></div>`:'')
     +(r.w.length?`<div class="warn path-w">${r.w.map(j=>`<p>${E(L.N[j])}</p>`).join('')}${r.src?`<p class="mut">${E(r.src)}</p>`:''}</div>`:'')
-    +`<p class="act"><button class="btn" id="pg"${PK[r.n]?'':' disabled'}>在 PID 上看路徑</button></p>${PK[r.n]?'':'<p class="mut">要先匯入 PID 圖檔。</p>'}`
+    +`<p class="act path-act">${r.n2?bt('pg',r.n,'PID 抽油端')+bt('pg2',r.n2,'PID 排油端'):bt('pg',r.n,r.x?'PID 排油端':'在 PID 上看路徑')}</p>${PK[r.n]&&(!r.n2||PK[r.n2])?'':'<p class="mut">要先匯入 PID 圖檔。</p>'}`
     +`<h2><span class="op">要開 ${op.length}</span>${r.q.length?`<span class="ho">確認保持開 ${r.q.length}</span>`:''}</h2><p class="mut">依油流方向排列，不是操作順序。</p><ul class="flow">${nd(z(nm(PL.a)),'#1464ff')}${r.f.map(it).join('')}${nd(z(nm(PL.b)),r.p?'#0a9a48':'#1464ff')}</ul>`
     +(br.length?`<p class="mut">同時相通的分支，確認保持開：</p><ul>${br.map(c=>`<li>${pbtn(c,'','保持開','ho')}</li>`).join('')}</ul>`:'')
     +`<h2><span class="cl">要關或確認已關 ${r.c.length}</span></h2>${pcls(r.c.map(c=>[c]))}`;
@@ -708,12 +712,12 @@ function pathLo(){
   const end=(k,t,v)=>`<button data-pe="${k}" aria-pressed="${PL.at===k}">${t}<b>${v?E(nm(v)[1]):'選擇'}</b>${v?E(nm(v)[2]):''}</button>`;
   m.innerHTML=`<div class="ends">${end('a','從',PL.a)}${svg('<path d="M4 12h15m-6-6 6 6-6 6"/>')}${end('b','到',PL.b)}</div>`
   +(r&&!PL.op?'':`<p class="mut">${PL.at==='a'?'選來源。':PL.a?'只列出圖面上通得到的目的。':'選目的。'}</p>`+G.map(g=>`<div class="tkh">${E(g[0])}</div><div class="tks path-tks">${g[1].map(p=>`<button data-pk="${p[0]}" class="${p[0]===PL.a?'a':p[0]===PL.b?'z':''}">${E(p[1])}<small>${E(p[2])}</small></button>`).join('')}</div>`).join(''))+h
-  +PF+'不含液位、透氣和溢流檢查。推進馬達和推進器的廢油要用移動式泵和軟管，這裡沒有列。</p>';
+  +PF+'不含液位、透氣和溢流檢查。</p>';
   m.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{PL.op=!(PL.op&&PL.at===b.dataset.pe);PL.at=b.dataset.pe;pathLo()});
   m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PL[PL.at]=b.dataset.pk;PL.y=0;if(PL.a&&PL.b&&!pto(PL.a,PL.b)){PL[PL.at==='a'?'b':'a']=''}PL.op=0;PL.at=PL.a?'b':'a';pathLo();scrollTo(0,0)});
   if(!r)return;if($('py'))$('py').onchange=e=>{PL.y=+e.target.value;pathLo()};
-  const go=c=>pathPid(r.n,{E:L.E,s:r.s,d:r.d,t:nm(PL.a)[1]+' → '+nm(PL.b)[1],o:r.f.filter(c=>popen(r,c)),q:r.q,c:r.c,l:r.p?['泵前','泵後']:['路徑','']},c);
-  $('pg').onclick=()=>go();m.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>go(b.dataset.pv));
+  const go=(c,z)=>{const two=!!r.n2,n2=two&&(z||r.x.includes(c));return pathPid(n2?r.n2:r.n,{E:L.E,x:two&&!n2?r.x:null,s:n2?[]:r.s,d:two&&!n2?[]:r.d,t:nm(PL.a)[1]+' → '+nm(PL.b)[1],o:r.f.filter(c=>popen(r,c)),q:r.q,c:r.c,l:n2||r.x&&!two?['','排油端']:two?['抽油端','']:r.p?['泵前','泵後']:['路徑','']},c)};
+  $('pg').onclick=()=>go();if($('pg2'))$('pg2').onclick=()=>go('',1);m.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>go(b.dataset.pv));
 }
 
 // ---- 設備隔離 ----
@@ -737,10 +741,10 @@ function pathIso(){
 // ---- 在 PID 上標示。沿用看圖程式的路徑標示，只換掉圖例文字 ----
 async function pathPid(no,t,c){
   if(!PK[no])return note('要先匯入 PID 圖檔。');await openPid(no,null);if(!V)return;
-  const here=a=>a.filter(z=>V.h.H.some(s=>s[0]===z));V.rt={E:t.E,s:t.s,d:t.d,t:t.t,o:new Set(here(t.o)),q:new Set(here(t.q)),c:new Set(here(t.c))};$('vn').textContent=t.t;
+  const on=z=>!(t.x&&t.x.includes(z))&&V.h.H.some(s=>s[0]===z),here=a=>a.filter(on);V.rt={E:t.E,s:t.s,d:t.d,t:t.t,o:new Set(here(t.o)),q:new Set(here(t.q)),c:new Set(here(t.c))};$('vn').textContent=t.t;
   if(c&&V.h.H.some(s=>s[0]===c))return select(c,1);
-  select(null);const i=(k,s)=>`<i style="--k:${k}"></i>${s}`,off=[...t.o,...t.q,...t.c].filter(z=>!V.h.H.some(s=>s[0]===z)),r=V.rt;
-  $('vb').innerHTML=`<p style="margin:0">${c?`${E(c)} 沒有標在這張圖上。<br>`:''}<span class="lg">${i('#1464ff',t.l[0])}</span>${t.l[1]?`<span class="lg">${i('#00a046',t.l[1])}</span>`:''}<br>${r.o.size?`<span class="lg sq">${i('#0a7a35','要開 '+r.o.size)}</span>`:''}<span class="lg sq">${i('#d00000','要關 '+r.c.size)}</span>${r.q.size?`<span class="lg sq">${i('#b87800','保持開啟 '+r.q.size)}</span>`:''}${off.length?`<br>在別張圖上：${off.map(E).join('、')}`:''}</p>`;
+  select(null);const i=(k,s)=>`<i style="--k:${k}"></i>${s}`,off=[...t.o,...t.q,...t.c].filter(z=>!on(z)),r=V.rt;
+  $('vb').innerHTML=`<p style="margin:0">${c?`${E(c)} 沒有標在這張圖上。<br>`:''}${t.l[0]?`<span class="lg">${i('#1464ff',t.l[0])}</span>`:''}${t.l[1]?`<span class="lg">${i('#00a046',t.l[1])}</span>`:''}<br>${r.o.size?`<span class="lg sq">${i('#0a7a35','要開 '+r.o.size)}</span>`:''}<span class="lg sq">${i('#d00000','要關 '+r.c.size)}</span>${r.q.size?`<span class="lg sq">${i('#b87800','保持開啟 '+r.q.size)}</span>`:''}${off.length?`<br>在別張圖上：${off.map(E).join('、')}`:''}</p>`;
   const p=[...t.s,...t.d].flatMap(j=>t.E[j]),X=p.map(a=>a[0]),Y=p.map(a=>a[1]),x0=Math.min(...X)-140,y0=Math.min(...Y)-140,x1=Math.max(...X)+140,y1=Math.max(...Y)+140,H=V.Hh-V.top-$('vb').offsetHeight;
   V.z=Math.min(V.W/(x1-x0),H/(y1-y0));V.x=V.W/2-(x0+x1)/2*V.z;V.y=V.top+H/2-(y0+y1)/2*V.z;draw();
 }
