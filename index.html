@@ -38,6 +38,7 @@ ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid va
 li{padding:11px 14px;overflow-wrap:anywhere}li+li{border-top:1px solid var(--line)}li b{display:block;font-weight:600}li b.num{font-size:20px;line-height:1.25;font-weight:700}li small{display:block;color:var(--mut);font-size:14.5px;line-height:1.4}
 li:has(>.rw){padding:0}.rw{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 14px 10px 10px;cursor:pointer}.rw:active{background:var(--sel)}.rw:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .rw>span{flex:1;min-width:0}.rw>svg{width:18px;height:18px;color:var(--mut)}@media(hover:hover){.rw:hover{background:var(--sel)}}
+li:has(>.pt){padding:0}.pt{margin:0}.pt>summary{font-weight:400;color:var(--ink);list-style:none}.pt>summary::-webkit-details-marker{display:none}.pt>summary em{flex:none;font-style:normal;font-size:13.5px;color:var(--mut)}.pt>summary>svg{transition:transform .15s}.pt[open]>summary>svg{transform:rotate(90deg)}.pt>button.rw{border-top:1px solid var(--line);padding-left:32px}
 .rw.no,.rw.na{cursor:default}.rw.na,.rw.na:hover,.rw.na:active{background:none}.rw.no,.rw.no:hover,.rw.no:active{background:var(--bg)}.rw.no b{font-weight:400;color:var(--mut)}.rw.no .band{opacity:.45}.rw.no em{flex:none;font-style:normal;font-size:13.5px;color:var(--mut)}
 .fil{width:100%;height:46px;margin-bottom:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -164,7 +165,13 @@ let sq=0;function seen(c){clearTimeout(sq);LS.set('rec',[c,...LS.get('rec',[]).f
 
 // ---- 卡片 ----
 const dwg=(i,s)=>dw(...d.D[i]);
-function dw(n,t){const s=n.slice(8,11),b=`<i class="band ${bc(s)}"></i><span><b>${E(t||n)}</b><small class="num">${E(n)}</small></span>`;return PK[n]?`<button class="rw" data-p="${E(n)}">${b}${GO}</button>`:`<div class="rw ${Object.keys(PK).length?'no':'na'}">${b}${Object.keys(PK).length?'<em>無圖檔</em>':''}</div>`}   // 完全沒匯入圖檔時不逐列標示
+const parts=n=>Object.keys(PK).filter(k=>k.startsWith(n+'-')).map(k=>PK[k]);   // 只有局部切圖的圖面，例如各層甲板的風門圖
+function dw(n,t){
+  const h=`<i class="band ${bc(n.slice(8,11))}"></i><span><b>${E(t||n)}</b><small class="num">${E(n)}</small></span>`,any=Object.keys(PK).length;
+  if(PK[n])return `<button class="rw" data-p="${E(n)}">${h}${GO}</button>`;
+  const k=parts(n);if(k.length)return `<details class="pt"><summary class="rw">${h}<em>${k.every(x=>x.mk)?'風門圖':'局部圖'} ${k.length} 張</em>${GO}</summary>${k.map(x=>dw(x.no,x.title)).join('')}</details>`;
+  return `<div class="rw ${any?'no':'na'}">${h}${any?'<em>無圖檔</em>':''}</div>`;   // 完全沒匯入圖檔時不逐列標示
+}
 const row=c=>{const x=BY.get(c);if(!x)return sysRow(c);const s=sf(x);return `<button class="rw" data-c="${E(c)}"><i class="band ${bc(s)}"></i><span><b class="num">${E(c)}</b><small>${E(d.S[s][0])}${x[2]?' · '+E(x[2]):''}${x[5]?' · DN '+E(x[5]):''}</small></span>${GO}</button>`};
 const sysRow=s=>`<button class="rw" data-s="${s}"><i class="band ${bc(s)}"></i><b class="num" style="font-size:22px;min-width:42px">${s}</b><span><b>${E(d.S[s][0])}</b></span>${GO}</button>`;
 const sec=(t,h)=>`<h2>${t}</h2>${h}`,more60=a=>li(a.slice(0,60).map(x=>row(x[0])));
@@ -248,8 +255,9 @@ function sysList(){
 let da=0,dq='';
 function dwgList(){
   const a=Object.values(PK).map(h=>[h.no,h.title]);if(!a.length)da=1;
-  m.innerHTML=`<div class="seg3"><button data-da="0" aria-pressed="${!da}">可看圖（${a.length}）</button><button data-da="1" aria-pressed="${!!da}">全部圖號（${d.D.length}）</button></div>${a.length?'':'<p class="mut">匯入 PID 圖檔後，可以直接在手機上看圖。</p>'}<input class="fil" id="df" placeholder="篩選圖名或圖號" aria-label="篩選圖面" value="${E(dq)}"><div id="dl"></div>`;
-  const f=()=>{const w=dq.toLowerCase(),k=(da?d.D:a).filter(x=>!w||(x[0]+' '+x[1]).toLowerCase().includes(w)).sort((p,r)=>p[0].slice(8).localeCompare(r[0].slice(8)));$('dl').innerHTML=k.length?li(k.map(x=>dw(x[0],x[1]))):'<p class="mut">沒有符合的圖。</p>'};
+  const all=d.D.concat(a.filter(x=>!d.D.some(y=>y[0]===x[0]||x[0].startsWith(y[0]+'-'))));   // 有圖但不在圖號清單的也列入，局部圖收在原圖底下
+  m.innerHTML=`<div class="seg3"><button data-da="0" aria-pressed="${!da}">可看圖（${a.length}）</button><button data-da="1" aria-pressed="${!!da}">全部圖號（${all.length}）</button></div>${a.length?'':'<p class="mut">匯入 PID 圖檔後，可以直接在手機上看圖。</p>'}<input class="fil" id="df" placeholder="篩選圖名或圖號" aria-label="篩選圖面" value="${E(dq)}"><div id="dl"></div>`;
+  const f=()=>{const w=dq.toLowerCase(),k=(da?all:a).filter(x=>!w||(x[0]+' '+x[1]+(da?parts(x[0]).map(h=>' '+h.title).join(''):'')).toLowerCase().includes(w)).sort((p,r)=>p[0].slice(8).localeCompare(r[0].slice(8)));$('dl').innerHTML=k.length?li(k.map(x=>dw(x[0],x[1]))):'<p class="mut">沒有符合的圖。</p>'};
   $('df').oninput=e=>{dq=e.target.value.trim();f()};f();
 }
 function toolList(){
