@@ -122,6 +122,21 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .proc-l li>div b,.proc-l li>div span,.proc-w div b{display:inline}.proc-l li>div b.proc-v{display:block;font-size:18px}.proc-f{margin:0;border-top:1px solid var(--line)}.proc-f summary{color:var(--ink)}.proc-f>div{padding:0 0 14px;line-height:1.6}h2.proc-h{font-size:20px;color:var(--ink);scroll-margin-top:72px}
 .proc-c.proc-u{text-decoration:none;border-bottom:2px dotted var(--acc);padding-bottom:0}.proc-o{min-height:46px;margin:0 0 10px}
 .vb .proc-g{max-height:34vh;overflow-y:auto;color:#10201f;line-height:1.55}.vb .proc-g small{color:#50636b;font-size:13px}.vb .proc-t{font-size:17px}.vb .proc-x{color:#c01818}.vb button.proc-c{flex:none;min-height:0;border:0;border-radius:0;color:#0b5f76;font-size:inherit;padding:2px 0}.vb button.proc-c.proc-u{border-bottom:2px dotted #0b5f76}.vb .bs button:disabled{opacity:.4}
+.rw>svg.tank-i{flex:none;width:92px;height:20px;stroke-width:0}.tank-r>span{min-width:0}
+.tank-hd{display:flex;align-items:center;gap:14px}.tank-hd h1{margin:0;font-size:38px;line-height:1.1;white-space:nowrap}.tank-hd p{margin:0;font-size:18px;line-height:1.3}.tank-hd small{display:block;font-size:14px;color:var(--mut,#5b6a70)}
+.tank-w{list-style:none;margin:12px 0;padding:0;background:none;border:0;border-radius:0}.tank-w li{border:0!important;padding:2px 0;font-size:17px;line-height:1.35}.tank-w b,.tank-w span{display:inline}.tank-w span{margin-left:8px}.tank-w0{margin:12px 0}
+.tank-f{background:var(--card,#fff);border:1px solid var(--line,#ccd5d8);border-radius:12px;overflow:hidden;padding:4px 0}.tank-f svg{display:block;width:100%;height:auto}
+.tank-h{fill:var(--bg,#f2f5f6);stroke:var(--mut,#5b6a70);stroke-width:.28}.tank-p .tank-h{stroke-width:.1}.tank-i .tank-h{stroke-width:.7}
+.tank-on{fill:#e2570c;stroke:#a83c00;stroke-width:.12}.tank-i .tank-on,.tank-s .tank-on{stroke:#e2570c;stroke-width:.7}
+.tank-nb{fill:var(--card,#fff);stroke:var(--mut,#5b6a70);stroke-width:.07}.tank-rm{fill:var(--sel,#dfe9ff);fill-opacity:.55;stroke:none}
+.tank-g{stroke:var(--mut,#5b6a70);stroke-width:.1;fill:none}.tank-s .tank-g{stroke-width:.3}
+.tank-f text{stroke:none;text-anchor:middle;font-family:var(--num,sans-serif);font-weight:600}.tank-f .tank-e{text-anchor:start}.tank-l{fill:var(--mut,#5b6a70)}.tank-rn{fill:var(--ink,#14242b)}.tank-lo{fill:#fff}
+.tank-mh{fill:#1464ff;stroke:#fff;stroke-width:.12}.tank-qc{fill:#c8141e;stroke:#fff;stroke-width:.1}
+.tank-k{display:flex;gap:18px;margin:8px 0 0;font-size:14.5px}.tank-k span{display:flex;align-items:center;gap:6px}.tank-km{width:12px;height:12px;border-radius:50%;background:#1464ff}.tank-kq{border:6px solid transparent;border-top:11px solid #c8141e;border-bottom:0}
+.tank-n{margin:6px 0 8px;font-size:14px}.tank-u{margin:0;padding:0 14px 10px;font-size:15px;color:var(--mut,#5b6a70)}
+.tank-d{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:16.5px;line-height:1.4}.tank-d dt{color:var(--mut,#5b6a70)}.tank-d dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.tank-c{min-height:44px;padding:4px 12px;border:1px solid var(--line,#ccd5d8);border-radius:10px;background:var(--card,#fff);color:var(--ink,#14242b);font-size:15px;cursor:pointer}.tank-t{align-self:center}
+#tnf{margin-bottom:16px}
 </style></head><body>
 <header id="hd">
 <div class="row" id="hf"><label class="sb"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="編碼、名稱或艙號" aria-label="輸入編碼、名稱或艙號"></label><button id="cl">清除</button></div>
@@ -246,7 +261,7 @@ function home(){
 function go(force){
   if(!d)return;const t=q.value.trim();if(t===last&&!force)return;last=t;cur=null;clearTimeout(sq);if(!t)return home();
   hits(t);if(cur){const c=cur[0];sq=setTimeout(()=>seen(c),1500)}
-  for(const o of MODS)if(o.search){const h=safe(()=>o.search(t),'');if(h)m.insertAdjacentHTML('beforeend',h)}
+  for(const o of MODS)if(o.search){const h=safe(()=>o.search(t),'');if(h){m.insertAdjacentHTML('beforeend',h);const w=m.querySelector('.nf');if(w)w.remove()}}
 }
 function hits(t){
   const e=d.X.find(x=>x[0].toLowerCase()===t.toLowerCase());if(e)return card(e,1);
@@ -256,7 +271,7 @@ function hits(t){
     const w=t.toLowerCase().split(/\s+/),rank=x=>x[1]===2?0:1,re=w.map(k=>new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
     let a=d.X.filter((x,i)=>re.every(r=>r.test(N[i])));if(!a.length)a=d.X.filter((x,i)=>w.every(k=>N[i].includes(k)));a.sort((p,r)=>rank(p)-rank(r));
     const y=Object.keys(d.S).filter(s=>w.every(k=>d.S[s][0].toLowerCase().includes(k)));
-    return list(a,(y.length?sec('系統',li(y.map(sysRow))):'')+(a.length?'':`<p class="mut">找不到名稱或系統含「${E(t)}」的編碼。</p>`));
+    return list(a,(y.length?sec('系統',li(y.map(sysRow))):'')+(a.length?'':`<p class="mut nf">找不到名稱或系統含「${E(t)}」的編碼。</p>`));
   }
   const n=t.replace(/\D/g,'');if(!n){m.innerHTML='<p>請輸入數字編碼或英文名稱。</p>';return}
   const ex=d.X.filter(x=>x[10]===n);if(ex.length===1)return card(ex[0],1);
@@ -266,7 +281,7 @@ function hits(t){
   const inc=n.length>3?d.X.filter(x=>x[10].includes(n)):[];
   if(inc.length)return list(inc,'<p class="mut">沒有以此開頭的編碼，以下編碼中間含有這串數字。</p>');
   if(S){m.innerHTML=`<div class="warn">索引裡沒有 <span class="code">${E(t)}</span>。前三碼 ${s} 屬於下面這個系統，請核對編碼有沒有打錯。</div>`+sysPage(s);return}
-  m.innerHTML=`<div class="warn">查不到 <span class="code">${E(t)}</span>，前三碼也不是已知的系統。</div>`;
+  m.innerHTML=`<div class="warn nf">查不到 <span class="code">${E(t)}</span>，前三碼也不是已知的系統。</div>`;
 }
 
 // ---- 系統、圖面、工具、更多 ----
@@ -871,6 +886,97 @@ function procView(){
 mod({id:'proc',dept:'機艙',tools:[{id:'steps',name:'操作步驟',desc:'從 manual 整理的步驟、正常數值和異常處理',icon:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.500 6 1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/>',ready:()=>!!prD(),view:procView}],
   card:x=>{const a=prD()?prD().P.filter(p=>p.eq.includes(x[0])):[];return a.length?sec('操作步驟',li(a.map(prRow))):''},
   search:t=>{const w=t.toLowerCase().split(/\s+/),a=prD()&&/\D{2}/.test(t)?prD().P.filter(p=>w.every(k=>(p.kw+' '+p.t).toLowerCase().includes(k))):[];return a.length?sec('操作步驟',li(a.map(prRow))):''}});
+</script>
+<script>
+// 艙櫃位置：資料在 d.M.tank，由 tank_build.py 產生，格式見該檔開頭。這裡不寫任何船舶資料
+const tnD=()=>d.M&&d.M.tank,tnT=n=>tnD().T[n],TN={q:'',k:''},TNF={ps:'左舷側',sb:'右舷側',fwd:'艏側',aft:'艉側',up:'上方',dn:'下方'},TNO={ps:'右舷側',sb:'左舷側',fwd:'艉側',aft:'艏側'};
+const tnN=n=>'TK '+n,tnK=k=>(tnD().K.find(z=>z[0]===k)||[k,k])[1],tnLv=n=>Object.keys(tnD().L).filter(k=>tnD().L[k][2].some(a=>a[0]===+n));
+const tnS=t=>t.y[0]>-.05?'左舷':t.y[1]<.05?'右舷':'跨中線',tnFr=t=>`#${t.f[0]} 到 #${t.f[1]}`,tnM=v=>(+v).toFixed(1);
+const tnDk=n=>tnLv(n).map(k=>tnD().L[k][0]).join('、');
+const tnPt=(a,f)=>a.map(p=>f(p).map(v=>+v.toFixed(2)).join(' ')).join('L'),tnPl=p=>[p[0],10-p[1]];                // 平面圖：船艏朝右，左舷在上
+const tnSg=(v,a,b)=>{const F=tnD().F;let i=1;while(i<F.length-1&&v>F[i][a])i++;const p=F[i-1],q=F[i];return p[b]+(v-p[a])*(q[b]-p[b])/(q[a]-p[a])},tnFx=f=>tnSg(f,0,1),tnXf=x=>Math.round(tnSg(x,1,0));   // 肋位與公尺互換
+const tnHull=k=>{const e=tnD().L[k][4];return e.length?`<path class="tank-h" d="M${tnPt(e.concat(e.map(q=>[q[0],-q[1]]).reverse()),tnPl)}Z"/>`:''};
+const tnBase=n=>{const k=tnLv(n);return tnD().L[k[k.length-1]][4].length?k[k.length-1]:'t'};
+const tnOn=(n,f)=>tnLv(n).flatMap(k=>tnD().L[k][2].filter(a=>a[0]===+n)).map(a=>`<path class="tank-on" d="M${tnPt(a[4],f||tnPl)}Z"/>`).join('');
+const tnMini=n=>`<svg class="tank-i" viewBox="-7 -1 102 22" aria-hidden="true">${tnHull(tnBase(n))}${tnOn(n)}</svg>`;
+const tnRow=n=>{const t=tnT(n);return `<button class="rw tank-r" data-u="tank/loc/${n}"><span><b><span class="num">${tnN(n)}</span>　${E(t.n)}</b><small>${tnS(t)}　肋位 ${tnFr(t)}<br>${E(tnDk(n))}</small></span>${tnMini(n)}${GO}</button>`};
+// 查詢：可只打艙號，或在前後加種類代號。英文只認艙櫃用到的代號，避免和設備編號混在一起
+let tnW;
+function tnNo(s){
+  const r=s.trim().match(/^(?:([a-z][a-z /.]*?)[\s._-]*)?0{0,2}(\d{1,3})(?:[\s._-]*([a-z][a-z /.]*))?$/i);if(!r||!tnT(+r[2]))return 0;
+  if(!tnW||tnW.d!==d){const w=new Set(['tk','tank','li','no','ho']);Object.values(tnD().T).forEach(t=>t.m.toLowerCase().split(/[^a-z]+/).forEach(z=>z&&w.add(z)));tnW={d,w}}
+  return [r[1],r[3]].filter(Boolean).every(z=>z.toLowerCase().split(/[^a-z]+/).every(v=>!v||tnW.w.has(v)))?+r[2]:0;
+}
+const tnHit=s=>{const n=tnNo(s);if(n)return [n];const w=s.toLowerCase().split(/\s+/).filter(Boolean);return Object.keys(tnD().T).filter(n=>{const t=tnT(n),z=`tk ${n} ${t.n} ${tnK(t.k)} ${t.e} ${t.m} ${tnS(t)} ${t.h.map(h=>h[6]).join(' ')} ${Object.values(t.a).flat().filter(v=>isNaN(v)).join(' ')}`.toLowerCase();return w.every(v=>z.includes(v))})};
+function tnList(){
+  const D=tnD();m.innerHTML=`<input class="fil" id="tnq" placeholder="艙號、名稱或艙間，例如 67" aria-label="篩選艙櫃" autocomplete="off" value="${E(TN.q)}"><div class="chips"><button data-tn="" aria-pressed="${!TN.k}">全部</button>${D.K.map(k=>`<button data-tn="${k[0]}" aria-pressed="${TN.k===k[0]}">${E(k[1])}</button>`).join('')}</div><div id="tnl"></div>`;
+  const f=()=>{const a=(TN.q?tnHit(TN.q):Object.keys(D.T)).filter(n=>!TN.k||tnT(n).k===TN.k);$('tnl').innerHTML=a.length?D.K.filter(k=>a.some(n=>tnT(n).k===k[0])).map(k=>{const b=a.filter(n=>tnT(n).k===k[0]);return sec(`${E(k[1])}（${b.length}）`,li(b.map(tnRow)))}).join(''):'<p class="mut">沒有符合的艙櫃。</p>'};
+  $('tnq').oninput=e=>{TN.q=e.target.value.trim();f()};m.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{TN.k=b.dataset.tn;tnList()});f();
+}
+// ---- 圖 ----
+const tnTx=(x,y,s,t,c)=>`<text x="${x.toFixed(2)}" y="${(y+s*.36).toFixed(2)}" font-size="${s.toFixed(2)}"${c?` class="${c}"`:''}>${E(t)}</text>`;
+const tnLb=(a,f,on)=>{const s=Math.min(on?1.25:1.05,a[3]*1.15);return s<.42?'':tnTx(...f([a[1],a[2]]),s,a[0],on?'tank-lo':'tank-l')};
+function tnShip(n){                                                       // 全船：側面在上，平面在下
+  const D=tnD(),t=tnT(n),H=D.H.map(p=>p[1]),hi0=Math.max(...H),h=Math.max(hi0,t.z[1])+1.2,Z=z=>h-z,b=tnLv(n).map(k=>{const A=D.L[k][2].filter(a=>a[0]===+n).map(a=>a[4]);return [Math.min(...A.flat().map(p=>p[0])),Math.max(...A.flat().map(p=>p[0])),k]}),L=b.length;
+  const box=b.map(([x0,x1,k],i)=>{const r=D.L[k][5],lo=i?r[0]:t.z[0],hi=i<L-1?r[1]:t.z[1];return `<rect class="tank-on" x="${x0}" y="${Z(hi).toFixed(2)}" width="${(x1-x0).toFixed(2)}" height="${(hi-lo).toFixed(2)}"/>`}).join('');
+  return `<svg class="tank-s" viewBox="-8 0 104 ${h+27}" role="img" aria-label="${tnN(n)} 在全船的位置"><path class="tank-h" d="M${tnPt(D.H,p=>[p[0],Z(p[1])])}Z"/>${box}`
+    +`<g transform="translate(0 ${h+1.5})">${tnHull(tnBase(n))}${tnOn(n)}</g>${[...Array(9)].map((_,i)=>i*20).filter(f=>f<D.F[D.F.length-1][0]).map(f=>`<path class="tank-g" d="M${tnFx(f)} ${h+22}v1"/>`+tnTx(tnFx(f),h+24.6,3.1,'#'+f,'tank-l')).join('')}</svg>`;
+}
+function tnPlan(n,k){                                                     // 該層平面：艙、艙間、人孔、速閉閥
+  const D=tnD(),t=tnT(n),L=D.L[k],A=L[2].filter(a=>a[0]===+n),X=A.flatMap(a=>a[4].map(p=>p[0])),mid=(Math.min(...X)+Math.max(...X))/2,w=Math.max(24,Math.max(...X)-Math.min(...X)+5),x0=mid-w/2,x1=mid+w/2,see=(a,b)=>b>x0+.3&&a<x1-.3;
+  const seen={},R=L[3].filter(r=>see(r[1],r[2])),big=r=>(r[2]-r[1])*(r[4]-r[3]);R.forEach(r=>{if(!seen[r[0]]||big(r)>big(seen[r[0]]))seen[r[0]]=r});
+  const name=r=>{let a=Math.max(r[1],x0),b=Math.min(r[2],x1);const c=Math.min(...X),e=Math.max(...X),y=(r[3]+r[4])/2;if(A.some(q=>q[4].some(p=>p[1]>y)&&q[4].some(p=>p[1]<y))&&c<b&&e>a)c-a>b-e?b=c-.4:a=e;const v=r[0].split(' ').reduce((o,z)=>{const e=o.length-1;if(e>=0&&(o[e]+' '+z).length*.56<b-a-.4)o[e]+=' '+z;else o.push(z);return o},[]),s=Math.min(.86,(b-a-.3)/Math.max(...v.map(z=>z.length))/.62,(r[4]-r[3])/v.length/1.1);return s<.5?'':v.map((z,i)=>tnTx((a+b)/2,10-(r[3]+r[4])/2+(i-(v.length-1)/2)*s*1.15,s,z,'tank-rn')).join('')};
+  const near=L[2].filter(a=>a[0]!==+n&&see(Math.min(...a[4].map(p=>p[0])),Math.max(...a[4].map(p=>p[0])))),lab=a=>a[1]>x0+.6&&a[1]<x1-.6;
+  const f0=[...Array(150)].map((_,i)=>(i-3)*5).filter(f=>tnFx(f)>x0+3.2&&tnFx(f)<x1-1);
+  return `<svg class="tank-p" viewBox="${x0.toFixed(2)} -1.6 ${w.toFixed(2)} 24.4" role="img" aria-label="${E(L[0])}平面圖，${tnN(n)} 已標出">${tnHull(k)}${R.map(r=>`<rect class="tank-rm" x="${r[1]}" y="${(10-r[4]).toFixed(2)}" width="${(r[2]-r[1]).toFixed(2)}" height="${(r[4]-r[3]).toFixed(2)}"/>`).join('')}`
+    +near.map(a=>`<path class="tank-nb" d="M${tnPt(a[4],tnPl)}Z"/>`).join('')+A.map(a=>`<path class="tank-on" d="M${tnPt(a[4],tnPl)}Z"/>`).join('')+Object.values(seen).map(name).join('')+near.filter(lab).map(a=>tnLb(a,tnPl)).join('')+A.map(a=>tnLb(a,tnPl,1)).join('')
+    +tnHs(t,k).map(h=>`<circle class="tank-mh" cx="${(h[2]+(h[5]==='fwd'?.34:h[5]==='aft'?-.34:0)).toFixed(2)}" cy="${(10-h[3]-(h[5]==='ps'?.34:h[5]==='sb'?-.34:0)).toFixed(2)}" r=".34"/>`).join('')+tnQs(t,k).map(q=>{const x=tnFx(q[1]),y=10-t.y[1];return `<path class="tank-qc" d="M${(x-.33).toFixed(2)} ${(y-.55).toFixed(2)}h.66L${x.toFixed(2)} ${y.toFixed(2)}Z"/>`}).join('')
+    +tnTx(x0+1.6,-.9,.95,'左舷','tank-l')+tnTx(x0+1.6,20.9,.95,'右舷','tank-l')+tnTx(x1-2.2,-.9,.95,'船艏 →','tank-l')+f0.map(f=>`<path class="tank-g" d="M${tnFx(f)} 20.6v.5"/>`+tnTx(tnFx(f),21.9,.95,'#'+f,'tank-l')).join('')+'</svg>';
+}
+const tnHs=(t,k)=>t.h.filter(h=>h[1]===k&&h[2]!=null&&h[3]!=null),tnQs=(t,k)=>k===(t.z[0]>=tnD().L.t[5][0]?'t':'w')?t.q.filter(q=>q[1]):[];
+function tnSec(n){                                                        // 橫剖面：由艉往艏看，左舷在左
+  const D=tnD(),t=tnT(n),S=D.S[t.s],top=Math.max(8,t.z[1]+.8),A=S.filter(a=>a[0]===+n),f=p=>[-p[0],top-p[1]],r=(p)=>p.map(v=>v.toFixed(2)).join(' ');
+  const lv=D.B.filter(b=>b[0]<top),on=A.length?A.map(a=>`<path class="tank-on" d="M${tnPt(a[4],f)}Z"/>`).join('')+A.map(a=>tnLb(a,f,1)).join(''):`<rect class="tank-on" x="${-t.y[1]}" y="${(top-t.z[1]).toFixed(2)}" width="${(t.y[1]-t.y[0]).toFixed(2)}" height="${(t.z[1]-t.z[0]).toFixed(2)}"/>`;
+  return `<svg class="tank-p" viewBox="-10.4 -.3 27.8 ${(top+2).toFixed(2)}" role="img" aria-label="肋位 ${t.s} 橫剖面，${tnN(n)} 已標出">${S.filter(a=>a[0]!==+n).map(a=>`<path class="tank-nb" d="M${tnPt(a[4],f)}Z"/>`+tnLb(a,f)).join('')}${on}`
+    +lv.map(([z,s])=>`<path class="tank-g" d="M${r([9.95,top-z])}h.7"/><text class="tank-l tank-e" x="10.9" y="${(top-z+.3).toFixed(2)}" font-size=".9">${E(s)}</text>`).join('')+tnTx(-9,top+1,.95,'左舷','tank-l')+tnTx(9,top+1,.95,'右舷','tank-l')+'</svg>';
+}
+// ---- 單一艙 ----
+const tnGo=v=>typeof v==='number'?`<button class="tank-c" data-u="tank/loc/${v}"><b class="num">${tnN(v)}</b> ${E(tnT(v).n)}</button>`:`<span class="tank-t">${E(v)}</span>`;
+function tnWhere(t){                                                      // 站在哪個艙間、往哪一面看
+  const o=t.h.filter(h=>typeof h[6]==='string'&&TNO[h[5]]).map(h=>[h[6],TNO[h[5]]+'艙壁後面']).filter((z,i,a)=>a.findIndex(y=>y[0]===z[0])===i);for(const k of ['ps','sb','fwd','aft'])for(const v of t.a[k]||[])if(typeof v==='string'&&v!=='船殼'&&!o.some(z=>z[0]===v))o.push([v,TNO[k]+'艙壁後面']);
+  for(const v of t.a.up||[])if(typeof v==='string'&&!o.some(z=>z[0]===v))o.push([v,'地板下面']);for(const v of t.a.dn||[])if(typeof v==='string'&&!o.some(z=>z[0]===v))o.push([v,'天花板上面']);return o;
+}
+function tnItem(n,k){
+  const D=tnD(),t=tnT(n),lv=tnLv(n),W=tnWhere(t);title(tnN(n));if(!lv.includes(k))k=t.h.length&&lv.includes(t.h[0][1])?t.h[0][1]:lv[lv.length-1];
+  const code=c=>BY.has(c)?row(c):`<b class="num">${E(c)}</b>`,dl=[['位置',`${tnS(t)}，離中線 ${t.y[0]*t.y[1]<-.01?`左 ${tnM(t.y[1])}、右 ${tnM(-t.y[0])}`:tnM(Math.min(Math.abs(t.y[0]),Math.abs(t.y[1])))+' 到 '+tnM(Math.max(Math.abs(t.y[0]),Math.abs(t.y[1])))} m`],['肋位',tnFr(t)],['甲板',tnDk(n)],['高度',`離基線 ${tnM(t.z[0])} 到 ${tnM(t.z[1])} m`],['容量',`${tnM(t.v)} m³`],['人孔標記',t.m]];
+  const hole=h=>{const fl=h[1]==='b'?null:D.L[h[1]][5][0],z=h[4]!=null&&fl!=null&&h[5]!=='top'?`，離地約 ${tnM(h[4]-fl)}\u00a0m`:'',to=h[6]==null?'':typeof h[6]==='number'?`開向 ${tnN(h[6])}`:`從 ${h[6]} 進出`,f=h[2]==null?'':`約 #${tnXf(h[2])}`;return `<b>${E(to||'人孔')}</b><small>${[h[5]==='top'?'在艙頂':h[5]?'在'+TNF[h[5]]+'艙壁':'哪一面圖上看不出來',f,D.L[h[1]][0]].filter(Boolean).join('，')}${z}</small>`};
+  const legend=[tnHs(t,k).length?'<span><i class="tank-km"></i>人孔</span>':'',tnQs(t,k).length?'<span><i class="tank-kq"></i>速閉閥</span>':''].join('');
+  m.innerHTML=`<div class="tank-hd"><h1 class="num">${tnN(n)}</h1><p><b>${E(t.n)}</b><small>${E(t.e)}</small></p></div>`+t.w.map(w=>`<div class="warn"><b>圖面不一致　</b>${E(w)}</div>`).join('')
+    +(W.length?`<ul class="tank-w">${W.map(w=>`<li><b>${E(w[0])}</b><span>${w[1]}</span></li>`).join('')}</ul>`:'<p class="tank-w0">四周都是其他艙櫃，沒有直接相鄰的艙間。</p>')
+    +`<div class="tank-f">${tnShip(n)}</div>`
+    +sec('平面圖',(lv.length>1?`<div class="chips">${lv.map(v=>`<button data-tl="${v}" aria-pressed="${v===k}">${E(D.L[v][0])}</button>`).join('')}</div>`:`<p class="mut tank-n">${E(D.L[k][0])}</p>`)+`<div class="tank-f">${tnPlan(n,k)}</div>${legend?`<p class="tank-k">${legend}</p>`:''}`)
+    +sec(`橫剖面　<span class="num">#${t.s}</span>`,`<div class="tank-f">${tnSec(n)}</div><p class="mut tank-n">由艉往艏看。</p>`)
+    +sec('尺寸與位置',`<dl class="tank-d">${dl.map(r=>`<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl>`)
+    +(t.h.length?sec(`人孔（${t.h.length}）`,li(t.h.map(hole))):'')
+    +(t.q.length?sec(`速閉閥（${t.q.length}）`,li(t.q.map(q=>code(q[0])+`<p class="tank-u">供應 ${E(q[2])}${q[1]?`，約 #${Math.round(q[1])}，艙底附近`:'；圖面沒有肋位'}</p>`))):'')
+    +(t.i.length?sec(`液位感測器（${t.i.length}）`,li(t.i.map(i=>code(i[0])+`<p class="tank-u">${i[1]?`${E(i[1])}，${E(i[2])}，#${i[3]} ${E(i[4])}`:'圖面沒有安裝位置'}</p>`))):'')
+    +(t.d[0]||t.d[1]?sec('測深與液位計',li([t.d[0]?(BY.has(t.d[2])?row(t.d[2]):'<b>手動測深管</b>')+'<p class="tank-u">手動測深。測深圖是示意圖，沒有確切位置。</p>':'',t.d[1]?'<b>現場液位計</b><small>測深圖列有現場讀值，沒有確切位置。</small>':''].filter(Boolean))):'')
+    +sec('相鄰',`<dl class="tank-d">${Object.keys(TNF).filter(k=>t.a[k]).map(k=>`<dt>${TNF[k]}</dt><dd>${t.a[k].map(tnGo).join('')}</dd>`).join('')}</dl>`)
+    +`<p class="mut tank-n">由圖面量出，還沒和現場核對。依據 ${D.doc.map(x=>`${E(x[1])} <span class="num">${E(x[0])}</span>`).join('、')}。</p>`;
+  m.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{st.a=`tank/loc/${n}/${b.dataset.tl}`;history.replaceState(st,'');const y=scrollY;tnItem(n,b.dataset.tl);scrollTo(0,y)});
+}
+const tnOf=x=>{                                                          // 編碼屬於哪個艙：感測器、測深管、速閉閥，其次看名稱
+  const D=tnD();if(x[9]&&D.T[+x[9].tank])return +x[9].tank;
+  for(const n in D.T)if(D.T[n].d[2]===x[0]||D.T[n].q.some(q=>q[0]===x[0])||D.T[n].i.some(i=>i[0]===x[0]))return +n;
+  const r=`${x[2]||''} ${x[3]||''}`.match(/\b(?:TANK|TK)[\s_.-]*0*(\d{1,3})\b/i);return r&&D.T[+r[1]]?+r[1]:0;
+};
+mod({id:'tank',dept:'機艙',tools:[{id:'loc',name:'艙櫃位置',desc:'輸入艙號，看油艙、水艙在船上哪裡',icon:'<path d="M3 8h18l-2.5 9h-13z"/><path d="M9.5 8v9M14.5 8v9"/><path d="M7 8V5h4"/>',ready:()=>!!(tnD()&&tnD().T),view:()=>{const [,,n,k]=st.a.split('/');n&&tnT(n)?tnItem(n,k):tnList()}}],
+  card:x=>{const n=tnD()&&tnOf(x);return n?sec('艙的位置',li([tnRow(n)])):''},
+  search:t=>{
+    if(!tnD())return '';const n=tnNo(t);
+    if(n){Promise.resolve().then(()=>{const b=$('tnf');if(b)m.prepend(b)});return `<div id="tnf">${sec('艙櫃位置',li([tnRow(n)]))}</div>`}   // 艙號完全符合時移到最上面
+    if(!/[^\x00-\x7f]{2}|[a-z]{4}/i.test(t))return '';const a=tnHit(t);return a.length?sec(`艙櫃位置（${a.length}）`,li(a.slice(0,8).map(tnRow))):'';
+  }});
 </script>
 <script>boot()</script>
 </body></html>
