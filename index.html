@@ -108,6 +108,7 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .eto-c{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:14px;overflow:hidden}.eto-e{padding:12px 14px}.eto-e+.eto-e{border-top:1px solid var(--line)}.eto-e i,.eto-e b,.eto-e span,.eto-e small{display:block;overflow-wrap:anywhere}.eto-e i{font-style:normal;font-size:14px;color:var(--mut)}.eto-e b{font-size:17.5px;margin:2px 0}.eto-e small{color:var(--mut)}
 .eto-x{flex-wrap:wrap}
 .eto-h+h1+.warn{margin-top:14px}
+.eto-s{cursor:default}
 .path-tks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.path-tks button{min-height:60px;font-size:20px}.path-tks small{font-size:12.5px;margin-top:2px}
 .path-nm{font-weight:500;font-size:14.5px;color:var(--mut);margin-left:8px}
 .path-by button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:10px 4px;font-size:14.5px;line-height:1.4;color:var(--mut);cursor:pointer}.path-by button:focus-visible{outline:3px solid var(--acc)}.path-by b.num{display:inline;font-size:16.5px;color:var(--ink);margin-right:4px}
@@ -115,6 +116,14 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .path-cls{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
 .path-ft{margin-top:24px}
 .path-act{display:grid;gap:10px}
+.tank-hd{display:flex;align-items:center;gap:14px}.tank-hd h1{margin:0;font-size:38px;line-height:1.1;white-space:nowrap}.tank-hd p{margin:0;font-size:18px;line-height:1.3}.tank-hd small{display:block;font-size:14px;color:var(--mut)}
+.tank-w{list-style:none;margin:12px 0 0;padding:0;background:none;border:0;border-radius:0}.tank-w li{border:0!important;padding:2px 0;font-size:17px;line-height:1.35}.tank-w b,.tank-w span{display:inline}.tank-w span{margin-left:8px}
+.tank-m{position:relative;margin:0 -16px;border-block:1px solid var(--line);background:#fff}.tank-v{display:grid;align-content:safe center;height:min(46vh,380px);overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.tank-v>div{position:relative;margin:auto}
+.tank-m img{display:block;width:100%;height:100%}.tank-m svg{position:absolute;inset:0;width:100%;height:100%;fill:#ff7a00;fill-opacity:.5;stroke:#d14600;stroke-width:2.5}.tank-m path{vector-effect:non-scaling-stroke}
+.tank-b{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}.tank-b p{margin:0;font-size:14px}.tank-z{display:flex;gap:6px;flex:none}.tank-z button{min-width:46px;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;display:grid;place-items:center;cursor:pointer}.tank-z svg{width:22px;height:22px}
+.tank-n{margin:6px 0 8px;font-size:14px}.tank-u{margin:0;padding:0 14px 10px;font-size:15px;color:var(--mut)}
+.tank-d{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:16.5px;line-height:1.4}.tank-d dt{color:var(--mut)}.tank-d dd{margin:0}.tank-d .link{min-height:32px;padding:0}
+#tnf{margin-bottom:16px}
 </style></head><body>
 <header id="hd">
 <div class="row" id="hf"><label class="sb"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="編碼、名稱或艙號" aria-label="輸入編碼、名稱或艙號"></label><button id="cl">清除</button></div>
@@ -627,24 +636,28 @@ mod({id:'engine',dept:'機艙',tools:[{id:'transfer',name:'燃油駁運路徑',d
 </script>
 <script>
 // 電機模組：電源、電纜、IAS 點位查詢。資料在 d.M.eto（eto_build.py 產生），編碼規則也在資料裡，這裡不寫任何盤號或圖號
-// B 盤{v,loc,at,up,f 上游[[盤,路]],tr 變壓器,fx 上游不一致,bus,r 迴路[路,名稱,相,kW,A,斷路器,電纜,頁,[電纜序],旗標,設定值,說明]}；C 電纜[號,線型,端點,端點,頁]；Z 端點；I IAS 點位
+// B 盤{v,loc,at,up,f 上游[[盤,路]],tr 變壓器,fx 上游不一致,bus,r 迴路[路,名稱,相,kW,A,斷路器,電纜,頁,[電纜序],旗標,設定值,說明]}；C 電纜[號,線型,端點,端點,頁]；Z 端點；I IAS 點位；T 測深點
 const ETO={get D(){return d.M&&d.M.eto},m:30};
 const eNo=p=>(p.match(/^Q?\d+/)||[p])[0],eGo=(...a)=>'eto/power/'+a.map(encodeURIComponent).join('/'),eCk=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,''),eDg=s=>s.replace(/\D/g,'');
 const eSpare=r=>/^spare/i.test(r[1]),eName=(b,r)=>b+'-'+eNo(r[0]);
 function eIdx(){                                                          // 搜尋索引，換資料檔才重建
   const D=ETO.D;if(ETO.for===D)return ETO.X;ETO.for=D;const ends=D.Z.map(s=>s.toLowerCase()),own=new Map();
   const R=Object.keys(D.B).flatMap(b=>D.B[b].r.map(r=>{r[8].forEach(i=>own.set(i,[b,r]));const z=r[8].flatMap(i=>[ends[D.C[i][2]],ends[D.C[i][3]]]).filter(e=>!e.startsWith('distribution '));return{b,r,t:(r[1]+' '+z.join(' ')).toLowerCase(),n:r[1].toLowerCase()}}));
-  return ETO.X={R,own,C:D.C.map((c,i)=>({i,k:eCk(c[0]),t:(c[0]+' '+D.Z[c[2]]+' '+D.Z[c[3]]).toLowerCase()})),I:D.I.map((r,i)=>({i,k:eCk(r[0]),t:(r[0]+' '+r[1]+' '+r[2]).toLowerCase()})),ids:new Map(Object.keys(D.B).map(b=>[eCk(b),b]))};
+  const tk=new Map();for(const t of D.T||[]){const n=t[0].slice(0,3);tk.has(n)||tk.set(n,[]);tk.get(n).push(t)}return ETO.X={R,own,tk,sw:n=>D.I.map((r,i)=>i).filter(i=>new RegExp('_TK'+n+'_').test(D.I[i][0])),C:D.C.map((c,i)=>({i,k:eCk(c[0]),t:(c[0]+' '+D.Z[c[2]]+' '+D.Z[c[3]]).toLowerCase()})),I:D.I.map((r,i)=>({i,k:eCk(r[0]),t:(r[0]+' '+r[1]+' '+r[2]).toLowerCase()})),ids:new Map(Object.keys(D.B).map(b=>[eCk(b),b]))};
 }
 const eCirc=(b,p)=>{const B=ETO.D.B[b];return B&&(B.r.find(r=>r[0]===p)||B.r.find(r=>eNo(r[0])===p&&!/^(CL|K)/.test(r[0])))};
 function eFind(t){                                                        // → {b:[盤],r:[[盤,迴路]],c:[電纜序],i:[點位序],how}
-  const D=ETO.D,X=eIdx(),o={b:[],r:[],c:[],i:[],how:''},u=t.trim().toUpperCase().replace(/\s+/g,' '),ck=eCk(u),add=(b,p)=>{const r=eCirc(b,p);if(r&&!o.r.some(z=>z[1]===r))o.r.push([b,r]);return r};
+  const D=ETO.D,X=eIdx(),o={t:[],b:[],r:[],c:[],i:[],how:''},u=t.trim().toUpperCase().replace(/\s+/g,' '),ck=eCk(u),add=(b,p)=>{const r=eCirc(b,p);if(r&&!o.r.some(z=>z[1]===r))o.r.push([b,r]);return r};
   if(!ck)return o;
   // 房間標籤（可用斜線連寫）
   const lb=u.split(/[\/,、]\s*/).map(s=>{const k=s.match(/^([A-Z])[ -]?(\d{3,4}(?:\.\d+)?)$/),l=k&&D.L.find(l=>l[0]===k[1]);return l?[l,D.C.findIndex(c=>c[0]===l[1]+k[2])]:null});
   if(lb.every(z=>z&&z[1]>=0)){o.c=lb.map(z=>z[1]);o.how='房間標籤 '+u+' 對應的'+[...new Set(lb.map(z=>z[0][2]))].join('、')+'線';return o}
   // 電纜號完全相同
   const cx=X.C.filter(c=>c.k===ck);
+  // 艙櫃：接線盒標籤、感測器標籤、測深位置號；只有數字時其他結果也一起找
+  let v=u.match(/^82\d[_. -]*(?:TK|LI)0*(\d{1,3})(?:[_. -]+(\d)(?:[_. -]*LI\d?)?|[_. -]+LI(\d))?$/)||u.match(/^(?:JB[-_. ]*)?(?:TK|TANK)[-_. ]*0*(\d{1,3})[-_. ]*([A-D])?$/)||u.match(/^0*(\d{1,3})([A-D])?$/),bare=v&&/^\d+$/.test(u);
+  if(v){const n=v[1].padStart(3,'0'),T=X.tk.get(n);if(T){const j=v[2]||v[3],ab=/[A-D]/.test(j||'')?T.find(t=>t[0]===n+j):j&&T.find(t=>t[4]>=0&&D.I[t[4]][0].endsWith('_LI'+j));
+    if(ab&&ab[4]>=0){o.i=[ab[4]];return o}if(!j||ab){o.t=[n];if(!bare)return o}}}
   // 盤號、盤號＋路號
   let k=u.match(/^(D\.UPS|[A-Z]+)[ -]?0*(\d+(?:\.\d+)?)?(?:\s*[-\/. ]\s*([FQ]?)0*(\d+)[A-Z]*\d*)?$/);
   if(k){const pre=k[1].replace('.',''),b=X.ids.get(eCk(pre+(k[2]||'')));
@@ -666,14 +679,19 @@ function eFind(t){                                                        // →
   const rr=hit(X.R.filter(z=>!eSpare(z.r)),z=>z);o.r=rr.sort((a,b)=>re.every(r=>r.test(b.n))-re.every(r=>r.test(a.n))).map(z=>[z.b,z.r]);o.c=hit(X.C,c=>c.i);o.i=hit(X.I,c=>c.i);return o;
 }
 // ---- 列 ----
-const ICB=svg('<path d="M12 3v6m0 6v6M12 9l5 5"/><circle cx="12" cy="16" r="1"/>'),ICW=svg('<circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h10"/>'),ICI=svg('<path d="M4 14a8 8 0 0 1 16 0M12 14l4-4"/><circle cx="12" cy="14" r="1.5"/>');
+const ICB=svg('<path d="M12 3v6m0 6v6M12 9l5 5"/><circle cx="12" cy="16" r="1"/>'),ICT=svg('<path d="M4 4v16h16V4M4 11c3-2 5 2 8 0s5 2 8 0"/>'),ICW=svg('<circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h10"/>'),ICI=svg('<path d="M4 14a8 8 0 0 1 16 0M12 14l4-4"/><circle cx="12" cy="14" r="1.5"/>');
 const ePl=s=>{const k=/^(.*?)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(.*)$/.exec(s);return k&&/DECK|T\.TOP|#|CONSOLE|ROOM/.test(k[2])?[k[1],k[2],k[3]]:[s,'','']};
 const eRow=(u,ic,a,b,c)=>`<button class="rw" data-u="${E(u)}"><i class="ic eto-ic">${ic}</i><span><b${c?' class="num"':''}>${E(a)}</b><small>${E(b)}</small></span>${GO}</button>`;
 const eRR=([b,r])=>eRow(eGo('c',b,r[0]),ICB,eName(b,r)+'　'+(r[1]||'配電盤清單沒有這一路'),[ETO.D.B[b].v,r[5]&&'斷路器 '+r[5],ePl(ETO.D.B[b].at)[0]].filter(Boolean).join(' · '));
 const eRB=b=>{const B=ETO.D.B[b];return eRow(eGo('b',b),ICB,b+(B.t?'　'+B.t.replace(/ CONSUMERS.*/,''):''),[B.t?'':B.v,B.at||B.loc].filter(Boolean).join(' · '))};
 const eRC=i=>{const c=ETO.D.C[i],Z=ETO.D.Z;return eRow(eGo('w',i),ICW,c[0],ePl(Z[c[2]])[0]+' → '+ePl(Z[c[3]])[0],1)};
-const eRF=(b,i)=>{const c=ETO.D.C[i],a=ePl(ETO.D.Z[c[2]]),z=ePl(ETO.D.Z[c[3]]),own=/^(MAIN )?DISTRIBUTION |SWBD|SWITCHBOARD|^UPS DRIVE/,F=own.test(a[0])||!own.test(z[0])?z:a;return eRow(eGo('w',i),ICW,c[0],'接到 '+F[0]+(F[1]?'，在 '+F[1]:''),1)};   // 迴路頁：寫出遠端的位置
+const eRF=(b,i)=>{const c=ETO.D.C[i],a=ePl(ETO.D.Z[c[2]]),z=ePl(ETO.D.Z[c[3]]),own=/^(MAIN )?DISTRIBUTION |^IAS (IO|CONTROLLER) |SWBD|SWITCHBOARD|^UPS DRIVE/,F=own.test(a[0])||!own.test(z[0])?z:a;return eRow(eGo('w',i),ICW,c[0],'接到 '+F[0]+(F[1]?'，在 '+F[1]:''),1)};   // 迴路頁：寫出遠端的位置
 const eRI=i=>{const r=ETO.D.I[i];return eRow(eGo('i',i),ICI,r[1]||r[0],[r[0],r[5],r[6]].filter(Boolean).join(' · '))};
+// 測深點：[位置,方式,內容物,詳圖,點位序]；標籤只有照片核對過的不加註
+const eTM={R:'遙測',L:'現場液位計',M:'人工測深管'},eTP=i=>(ETO.D.T||[]).find(t=>t[4]===i),eTN=n=>[...new Set(eIdx().tk.get(n).map(t=>t[2]))].join('、');
+const eTT=n=>/吃水/.test(eTN(n))?n+'A':'TK '+(+n);
+const eJB=t=>{const D=ETO.D,n=+t[0].slice(0,3),no=t[4]>=0&&(D.I[t[4]][0].match(/_LI(\d)$/)||[])[1],two=eIdx().tk.get(t[0].slice(0,3)).filter(x=>x[4]>=0).length>1;return no?['JB-TK.'+n+t[0][3]+(two?'、823_TK'+t[0].slice(0,3)+'_'+no+'_LI'+no:''),D.JB.includes(t[0])]:null};
+const eRT=n=>eRow(eGo('t',n),ICT,eTT(n)+'　'+eTN(n),eIdx().tk.get(n).map(t=>t[0]+' '+eTM[t[1]]).join(' · '));
 const eMore=(t,a,f)=>a.length?sec(`${t}（${a.length}）`,li(a.slice(0,ETO.m).map(f))+(a.length>ETO.m?`<p class="mut">只列前 ${ETO.m} 筆，多打幾個字可以縮小範圍。</p>`:'')):'';
 // ---- 詳細內容 ----
 const eDL=a=>`<dl>${a.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[2]?x[1]:E(x[1])}</dd>`).join('')}</dl>`,eSrc=(i,p)=>p?`<p class="mut">來源 <span class="num">${E(ETO.D.docs[i])}</span> 第 ${p} 頁</p>`:'';
@@ -703,42 +721,49 @@ function eBoard(b){
 }
 function eCable(i){
   const D=ETO.D,c=D.C[i],w=eIdx().own.get(i),end=(t,s)=>{const [n,p,x]=ePl(s),k=(n.match(/^\d{3}\.\d{5}(?:\.\d\d|\d)/)||[])[0];return `<div class="eto-e"><i>${t}</i><b>${E(n)}</b>${p?`<span>${E(p)}</span>`:''}${x?`<small>${E(x)}</small>`:''}${k&&BY.has(k)?`<button class="link" data-c="${E(k)}">看設備 ${E(k)}</button>`:''}</div>`};
-  return eHead(c[0],'電纜',c[1])+`<div class="eto-c">${end('一端',D.Z[c[2]])}${end('另一端',D.Z[c[3]])}</div>`+(w?sec('屬於這一路',li([eRR(w)])):'')+eSrc(D.docs.length-3,c[4]);
+  return eHead(c[0],'電纜',c[1])+`<div class="eto-c">${end('一端',D.Z[c[2]])}${end('另一端',D.Z[c[3]])}</div>`+(w?sec('屬於這一路',li([eRR(w)])):'')+eSrc(D.src.C,c[4]);
+}
+function eTank(n){
+  const D=ETO.D,X=eIdx(),T=X.tk.get(n),sw=X.sw(n);
+  return eHead(eTT(n),eTN(n),/吃水/.test(eTN(n))?'感測器':'艙櫃')+sec('測深點',li(T.map(t=>{const j=eJB(t),r=t[4]>=0&&D.I[t[4]],b=[eTM[t[1]],r&&r[5]+' '+r[6]+' 通道 '+r[7],j&&'標籤 '+j[0].split('、')[0]].filter(Boolean).join(' · ');return r?eRow(eGo('i',t[4]),ICI,t[0],b,1):`<div class="rw eto-s"><i class="ic eto-ic">${ICT}</i><span><b class="num">${E(t[0])}</b><small>${E(b)}</small></span></div>`})))
+  +(sw.length?sec('液位與溫度警報',li(sw.map(eRI))):'')+'<p class="mut">測深點的位置畫在測深圖上，用這裡的位置號找。</p>'+eSrc(D.src.T,1);
 }
 function ePoint(i){
-  const D=ETO.D,r=D.I[i],X=eIdx(),t=r[0].replace(/_[A-Z][A-Z0-9]*$/,''),k=t.toLowerCase(),re=new RegExp('(^|[^0-9a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9])'),cs=t.length>6?X.C.filter(c=>re.test(c.t)).map(c=>c.i):[],n=eDg(t),x=n.length>=7&&d.X.find(x=>x[10]===n||x[10]===n.slice(0,8)&&x[0].slice(0,3)===n.slice(0,3)),L=r[14]||[],un=r[12]&&r[12]!=='-'?' '+r[12]:'',hw=r[6];
-  return eHead(r[0],r[1],r[2])+eDL([['機櫃',r[5]],['機櫃位置',D.K[r[5]]],['模組',r[6]],['通道',r[7]],['端子',r[8]],['訊號',[r[3],r[4]].filter(Boolean).join('，')],['平時狀態',{NO:'常開（NO）',NC:'常閉（NC）'}[r[9]]||r[9]],['量測範圍',r[11]&&!(r[10]==='0'&&r[11]==='1')?r[10]+' 到 '+r[11]+un:''],['低低警報',L[0]&&L[0]+un],['低警報',L[1]&&L[1]+un],['高警報',L[2]&&L[2]+un],['高高警報',L[3]&&L[3]+un],['警報延遲',r[13]&&r[13]+' 秒']])
+  const D=ETO.D,r=D.I[i],X=eIdx(),t=r[0].replace(/_[A-Z][A-Z0-9]*$/,''),k=t.toLowerCase(),re=new RegExp('(^|[^0-9a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9])'),full=X.C.filter(c=>r[0].length>6&&c.k.endsWith(eCk(r[0]))).map(c=>c.i),cs=full.length?full:t.length>6?X.C.filter(c=>re.test(c.t)).map(c=>c.i):[],n=eDg(t),x=n.length>=7&&d.X.find(x=>x[10]===n||x[10]===n.slice(0,8)&&x[0].slice(0,3)===n.slice(0,3)),L=r[14]||[],un=r[12]&&r[12]!=='-'?' '+r[12]:'',hw=r[6];
+  const tp=eTP(i),jb=tp&&eJB(tp),tn=tp?tp[0].slice(0,3):(r[0].match(/_TK(\d{3})_/)||[])[1];
+  return eHead(r[0],r[1],r[2])+eDL([[jb&&jb[1]?'現場標籤':'標籤（推算）',jb&&jb[0]],['機櫃',r[5]],['機櫃位置',D.K[r[5]]],['模組',r[6]],['通道',r[7]],['端子',r[8]],['訊號',[r[3],r[4]].filter(Boolean).join('，')],['平時狀態',{NO:'常開（NO）',NC:'常閉（NC）'}[r[9]]||r[9]],['量測範圍',r[11]&&!(r[10]==='0'&&r[11]==='1')?r[10]+' 到 '+r[11]+un:''],['低低警報',L[0]&&L[0]+un],['低警報',L[1]&&L[1]+un],['高警報',L[2]&&L[2]+un],['高高警報',L[3]&&L[3]+un],['警報延遲',r[13]&&r[13]+' 秒']])
   +(hw?'':'<p class="mut">這一點走通訊或由系統內部產生，沒有自己的模組和端子。</p>')
   +(x?`<p class="act"><button class="btn" data-c="${E(x[0])}">看設備 ${E(x[0])}</button></p>`:'')
-  +(cs.length?sec(`相關電纜（${cs.length}）`,li(cs.slice(0,ETO.m).map(eRC))):'')+'<p class="mut">警報值取自竣工圖面，現在的設定以 IAS 為準。</p>'+eSrc(D.docs.length-2,r[15]);
+  +(cs.length?sec(`相關電纜（${cs.length}）`,li(cs.slice(0,ETO.m).map(j=>eRF('',j)))+(tp?'<p class="mut">接到的位置是電纜清單寫的現場端，清單沒有註明是感測器還是接線盒。</p>':'')):'')+(tn&&X.tk.has(tn)?sec('同一個艙',li([eRT(tn)])):'')+'<p class="mut">警報值取自竣工圖面，現在的設定以 IAS 為準。</p>'+eSrc(D.src.I,r[15]);
 }
 // ---- 工具畫面 ----
-const eUnit=o=>o.b.length+o.r.length+o.c.length+o.i.length;
+const eUnit=o=>o.t.length+o.b.length+o.r.length+o.c.length+o.i.length;
 function eResult(t){
   const o=eFind(t),how=o.how?`<p class="mut">${E(o.how)}</p>`:'';
   if(!eUnit(o))return `<div class="warn">圖面資料裡查不到「${E(t)}」。</div>`;
-  if(o.r.length===1&&!o.b.length&&!o.i.length&&o.c.length<=o.r[0][1][8].length)return how+eCircuit(...o.r[0]);
+  if(o.r.length===1&&!o.t.length&&!o.b.length&&!o.i.length&&o.c.length<=o.r[0][1][8].length)return how+eCircuit(...o.r[0]);
   if(o.b.length===1)return(o.r.length?how+li(o.r.map(eRR)):'')+eBoard(o.b[0]);
-  if(eUnit(o)===1)return how+(o.c.length?eCable(o.c[0]):ePoint(o.i[0]));
-  return how+eMore('配電盤',o.b,eRB)+eMore('供電迴路',o.r,eRR)+eMore('電纜',o.c,eRC)+eMore('IAS 點位',o.i,eRI);
+  if(eUnit(o)===1)return how+(o.t.length?eTank(o.t[0]):o.c.length?eCable(o.c[0]):ePoint(o.i[0]));
+  return how+eMore('艙櫃',o.t,eRT)+eMore('配電盤',o.b,eRB)+eMore('供電迴路',o.r,eRR)+eMore('電纜',o.c,eRC)+eMore('IAS 點位',o.i,eRI);
 }
 function eHome(){
   const D=ETO.D,K=Object.keys(D.B),G=new Map();for(const b of K){const B=D.B[b],g=B.t?'主配電盤與緊急配電盤':/UPS/.test(b)?'UPS 分盤':/^E/.test(b)?B.v+' 緊急分盤':(B.v||'')+' 分盤';G.has(g)||G.set(g,[]);G.get(g).push(b)}
-  const lb=D.L.map(l=>{const c=D.C.find(c=>c[0].startsWith(l[1])&&/^\d{3}(\.1)?$/.test(c[0].slice(l[1].length)));return c&&l[0]+c[0].slice(l[1].length)}),c=K.find(b=>D.B[b].r.length>30),ex=[c&&c+'-'+eNo(D.B[c].r[11][0]),lb[0],D.C[D.C.length>>1][0],(D.I.find(r=>r[6]&&r[14])||[])[0]].filter(Boolean);
+  const lb=D.L.map(l=>{const c=D.C.find(c=>c[0].startsWith(l[1])&&/^\d{3}(\.1)?$/.test(c[0].slice(l[1].length)));return c&&l[0]+c[0].slice(l[1].length)}),c=K.find(b=>D.B[b].r.length>30),ex=[c&&c+'-'+eNo(D.B[c].r[11][0]),lb[0],D.JB&&'JB-TK.'+(+D.JB[1].slice(0,3))+D.JB[1][3],D.C[D.C.length>>1][0],(D.I.find(r=>r[6]&&r[14])||[])[0]].filter(Boolean);
   return sec('可以這樣查',`<div class="chips eto-x">${ex.map(x=>`<button data-u="${E(eGo('q',x))}">${E(x)}</button>`).join('')}</div>`)+sec('從配電盤找',[...G].map(([g,a])=>`<details><summary>${E(g)}（${a.length}）</summary>${li(a.map(eRB))}</details>`).join(''));
 }
 function eView(m){
   const [,,k,a,b]=st.a.split('/').map(s=>decodeURIComponent(s||'')),D=ETO.D;
   if(k==='c'&&eCirc(a,b)){title(a);m.innerHTML=eCircuit(a,eCirc(a,b))+eSafe;return}
   if(k==='b'&&D.B[a]){title(a);m.innerHTML=eBoard(a)+eSafe;return}
+  if(k==='t'&&eIdx().tk.has(a)){title(eTT(a));m.innerHTML=eTank(a)+eSafe;return}
   if(k==='w'&&D.C[a]){title('電纜');m.innerHTML=eCable(+a)+eSafe;return}
   if(k==='i'&&D.I[a]){title('IAS 點位');m.innerHTML=ePoint(+a)+eSafe;return}
-  const q0=k==='q'?a:'';m.innerHTML=`<div class="eto-q"><input class="fil" id="eq" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="盤號、電纜號、編碼、警報或名稱" aria-label="查電源與電纜" value="${E(q0)}"></div><div id="er"></div>`;
+  const q0=k==='q'?a:'';m.innerHTML=`<div class="eto-q"><input class="fil" id="eq" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="盤號、電纜號、標籤、艙號或名稱" aria-label="查電源與電纜" value="${E(q0)}"></div><div id="er"></div>`;
   const f=()=>{const t=$('eq').value.trim();st.a=t?eGo('q',t):'eto/power';$('er').innerHTML=(t?eResult(t):eHome())+eSafe};$('eq').oninput=f;$('eq').onkeydown=e=>{if(e.key==='Enter')$('eq').blur()};f();
 }
-mod({id:'eto',dept:'電機',tools:[{id:'power',name:'查電源與電纜',desc:'盤號、電纜號、設備編碼或警報，查供電迴路和兩端位置',icon:'<path d="M13 3 6 13h5l-1 8 8-11h-5z"/>',ready:()=>!!ETO.D,view:eView}],
-  card(x){if(!ETO.D||x[1]===1)return '';const o=eFind(x[0]);if(!o.r.length&&!o.c.length)return '';return sec('供電與電纜',li([...o.r.slice(0,4).map(eRR),eRow(eGo('q',x[0]),ICW,'全部相關電纜與點位',`${o.r.length} 個迴路，${o.c.length} 條電纜，${o.i.length} 個 IAS 點位`)]))},
-  search(t){if(!ETO.D||cur||t.length<3)return '';const o=eFind(t),n=eUnit(o);if(!n)return '';const a=[...o.b.map(eRB),...o.r.map(eRR),...o.c.map(eRC),...o.i.map(eRI)].slice(0,4);if(n>4)a.push(eRow(eGo('q',t),ICB,'在電機工具看全部',`共 ${n} 筆`));return sec('電機',li(a))}});
+mod({id:'eto',dept:'電機',tools:[{id:'power',name:'查電源與電纜',desc:'盤號、電纜號、標籤、艙號或警報，查電源、兩端位置和接線',icon:'<path d="M13 3 6 13h5l-1 8 8-11h-5z"/>',ready:()=>!!ETO.D,view:eView}],
+  card(x){if(!ETO.D||x[1]===1)return '';const o=eFind(x[0]),tn=o.i.length===1&&eIdx().tk&&(x[0].match(/_(?:TK|LI)(\d{3})_/)||[])[1];if(tn&&eIdx().tk.has(tn))return sec('艙櫃與接線',li([eRT(tn),eRI(o.i[0])]));if(!o.r.length&&!o.c.length)return '';return sec('供電與電纜',li([...o.r.slice(0,4).map(eRR),eRow(eGo('q',x[0]),ICW,'全部相關電纜與點位',`${o.r.length} 個迴路，${o.c.length} 條電纜，${o.i.length} 個 IAS 點位`)]))},
+  search(t){if(!ETO.D||cur||t.length<3)return '';const o=eFind(t),n=eUnit(o);if(!n)return '';const a=[...o.t.map(eRT),...o.b.map(eRB),...o.r.map(eRR),...o.c.map(eRC),...o.i.map(eRI)].slice(0,4);if(n>4)a.push(eRow(eGo('q',t),ICB,'在電機工具看全部',`共 ${n} 筆`));return sec('電機',li(a))}});
 </script>
 <script>
 // 管路路徑模組：LO 駁運與設備隔離。資料在 d.M.path，由 path_lo.py 產生
@@ -812,6 +837,65 @@ async function pathPid(no,t,c){
 }
 const pathCard=x=>{const z=pd()&&pd().iso.find(z=>z.eq===x[0]);return z?sec('保養隔離',li([`<button class="rw" data-u="path/iso/${z.id}"><span><b>${E(z.t)}</b><small>要停、要關、要開的項目</small></span>${GO}</button>`])):''};
 mod({id:'path',dept:'機艙',tools:[{id:'lo',name:'LO 駁運路徑',desc:'選來源和目的，看要開、要關的閥',icon:'<path d="M12 3c3.5 4.5 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0C6.500 10.300 8.500 7.500 12 3z"/><path d="M9.500 13.500h5m-2-2 2 2-2 2"/>',ready:()=>!!pd(),view:pathLo},{id:'iso',name:'設備隔離',desc:'選要保養的設備，看停機、斷電和要關的閥',icon:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.500v2"/>',ready:()=>!!pd(),view:pathIso}],card:pathCard});
+</script>
+<script>
+// 艙櫃位置：資料和圖都在 d.M.tank，由 tank_build.py 產生，格式見該檔開頭。這裡不寫任何船舶資料
+const tnD=()=>d.M&&d.M.tank,tnT=n=>tnD().T[n],tnN=n=>'TK '+n,TN={q:'',k:''},TNF={ps:'左舷側',sb:'右舷側',fwd:'艏側',aft:'艉側',up:'上方',dn:'下方'},TNO={ps:'右舷側',sb:'左舷側',fwd:'艉側',aft:'艏側'};
+const tnS=t=>t.y[0]>-.05?'左舷':t.y[1]<.05?'右舷':'跨中線',tnM=v=>(+v).toFixed(1),tnDk=t=>Object.keys(t.g).map(k=>tnD().L[k][0]).join('、');
+const tnRow=n=>{const t=tnT(n);return `<button class="rw" data-u="tank/loc/${n}"><span><b><span class="num">${tnN(n)}</span>　${E(t.n)}</b><small>${tnS(t)}　肋位 #${t.f[0]} 到 #${t.f[1]}<br>${E(tnDk(t))}</small></span>${GO}</button>`};
+// 查詢：只有艙號，或艙號前後加代號。英文只認艙櫃用到的代號，避免和設備編號混在一起
+function tnNo(s){
+  const r=s.trim().match(/^(?:([a-z][a-z /.]*?)[\s._-]*)?0{0,2}(\d{1,3})(?:[\s._-]*([a-z][a-z /.]*))?$/i);if(!r||!tnT(+r[2]))return 0;
+  const w=new Set(['tk','tank','li','ho']);Object.values(tnD().T).forEach(t=>t.m.toLowerCase().split(/[^a-z]+/).forEach(z=>w.add(z)));
+  return [r[1],r[3]].filter(Boolean).every(z=>z.toLowerCase().split(/[^a-z]+/).every(v=>w.has(v)))?+r[2]:0;
+}
+const tnKn=k=>(tnD().K.find(z=>z[0]===k)||[k,k])[1],tnWs=t=>[...Object.values(t.a).flat(),...t.h.map(h=>h[5])].filter(v=>typeof v==='string');
+const tnHit=s=>{const n=tnNo(s);if(n)return [n];const w=s.toLowerCase().split(/\s+/).filter(Boolean);return Object.keys(tnD().T).filter(n=>{const t=tnT(n),z=`tk ${n} ${t.n} ${tnKn(t.k)} ${t.e} ${t.m} ${tnS(t)} ${tnWs(t).join(' ')}`.toLowerCase();return w.every(v=>z.includes(v))})};
+function tnList(){
+  m.innerHTML=`<input class="fil" id="tnq" placeholder="艙號、名稱或艙間，例如 ${Object.keys(tnD().T)[0]}" aria-label="篩選艙櫃" autocomplete="off" value="${E(TN.q)}"><div class="chips"><button data-tn="" aria-pressed="${!TN.k}">全部</button>${tnD().K.map(k=>`<button data-tn="${k[0]}" aria-pressed="${TN.k===k[0]}">${E(k[1])}</button>`).join('')}</div><div id="tnl"></div>`;
+  const f=()=>{const a=(TN.q?tnHit(TN.q):Object.keys(tnD().T)).filter(n=>!TN.k||tnT(n).k===TN.k);$('tnl').innerHTML=a.length?tnD().K.map(k=>{const b=a.filter(n=>tnT(n).k===k[0]);return b.length?sec(`${E(k[1])}（${b.length}）`,li(b.map(tnRow))):''}).join(''):'<p class="mut">沒有符合的艙櫃。</p>'};$('tnq').oninput=e=>{TN.q=e.target.value.trim();f()};m.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{TN.k=b.dataset.tn;tnList()});f();
+}
+// 原圖加標色。I：[寬,高,webp]
+const tnImg=(I,G)=>`<img alt="" src="data:image/webp;base64,${E(I[2])}"><svg viewBox="0 0 ${+I[0]} ${+I[1]}" aria-hidden="true">${G.map(g=>`<path d="M${g.map(p=>p.map(Number).join(' ')).join('L')}Z"/>`).join('')}</svg>`;
+function tnWhere(t){                                                      // 站在哪個艙間、往哪一面看；有人孔的那一面排最前面
+  const o=[],add=(v,x)=>{if(typeof v==='string'&&v!=='船殼'&&!o.some(z=>z[0]===v))o.push([v,x])};
+  t.h.forEach(h=>TNO[h[4]]&&add(h[5],TNO[h[4]]+'艙壁後面'));for(const k in TNO)(t.a[k]||[]).forEach(v=>add(v,TNO[k]+'艙壁後面'));(t.a.up||[]).forEach(v=>add(v,'地板下面'));(t.a.dn||[]).forEach(v=>add(v,'天花板上面'));return o;
+}
+function tnItem(n,k){
+  const D=tnD(),t=tnT(n),lv=Object.keys(t.g);title(tnN(n));if(!lv.includes(k))k=lv.find(v=>t.h[0]&&D.L[v][0]===t.h[0][1])||lv[0];
+  const L=D.L[k],I=L.slice(1),W=tnWhere(t),code=c=>BY.has(c)?row(c):`<b class="num">${E(c)}</b>`,tk=v=>typeof v==='string'?E(v):`TK ${+v[0]} ${E(v[1])}`,near=(a,b)=>`${tnM(Math.min(Math.abs(a),Math.abs(b)))} 到 ${tnM(Math.max(Math.abs(a),Math.abs(b)))}`;
+  const dl=[['容量',`${tnM(t.v)} m³`],['位置',`${tnS(t)}，離中線 ${t.y[0]<-.05&&t.y[1]>.05?`左 ${tnM(t.y[1])}、右 ${tnM(-t.y[0])}`:near(...t.y)} m`],['肋位',`#${t.f[0]} 到 #${t.f[1]}`],['甲板',tnDk(t)],['高度',`離基線 ${tnM(t.z[0])} 到 ${tnM(t.z[1])} m`],['人孔標記',t.m]];
+  const hole=h=>`<b>${h[5]==null?'人孔':typeof h[5]==='string'?`從 ${E(h[5])} 進出`:`開向 ${tk(h[5])}`}</b><small>${[h[4]==='top'?'在艙頂':h[4]?'在'+TNF[h[4]]+'艙壁':'',h[2]==null?'':`約 #${h[2]}`,E(h[1]),h[3]==null?'':`離地約 ${tnM(h[3])}\u00a0m`].filter(Boolean).join('，')}</small>`;
+  m.innerHTML=`<div class="tank-hd"><h1 class="num">${tnN(n)}</h1><p><b>${E(t.n)}</b><small>${E(t.e)}　${tnM(t.v)} m³</small></p></div>`+t.w.map(w=>`<div class="warn"><b>圖面不一致　</b>${E(w)}</div>`).join('')
+    +(W.length?`<ul class="tank-w">${W.map(w=>`<li><b>${E(w[0])}</b><span>${w[1]}</span></li>`).join('')}</ul>`:'<p>四周都是其他艙櫃，沒有直接相鄰的艙間。</p>')
+    +sec('平面圖',(lv.length>1?`<div class="chips">${lv.map(v=>`<button data-tl="${v}" aria-pressed="${v===k}">${E(D.L[v][0])}</button>`).join('')}</div>`:`<p class="mut tank-n">${E(L[0])}</p>`)
+      +`<div class="tank-m"><div class="tank-v" id="tnv" tabindex="0" role="group" aria-label="${E(L[0])}平面圖，${tnN(n)} 已標出"><div id="tnp">${tnImg(I,t.g[k])}</div></div></div><div class="tank-b"><p class="mut">船艏朝右，左舷在上。</p><div class="tank-z"><button id="tn0">全圖</button><button id="tn1" aria-label="縮小">${svg('<path d="M5 12h14"/>')}</button><button id="tn2" aria-label="放大">${svg('<path d="M5 12h14M12 5v14"/>')}</button></div></div>`)
+    +sec(`橫剖面　<span class="num">#${parseInt(t.s)}</span>`,`<div class="tank-m tank-c">${tnImg(D.S[t.s],t.c)}</div><p class="mut tank-n">由艉往艏看，左舷在左。</p>`)
+    +sec('尺寸與位置',`<dl class="tank-d">${dl.map(r=>`<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl>`)
+    +(t.h.length?sec(`人孔（${t.h.length}）`,li(t.h.map(hole))):'')
+    +(t.q.length?sec(`速閉閥（${t.q.length}）`,li(t.q.map(q=>code(q[0])+`<p class="tank-u">供應 ${E(q[2])}${q[1]?`，約 #${Math.round(q[1])}，艙底附近`:'；圖面沒有肋位'}</p>`))):'')
+    +(t.i.length?sec(`液位感測器（${t.i.length}）`,li(t.i.map(i=>code(i[0])+`<p class="tank-u">${i[1]?`${E(i[1])}，${E(i[2])}，#${+i[3]} ${E(i[4])}`:'圖面沒有安裝位置'}</p>`))):'')
+    +(t.d[0]||t.d[1]?sec('測深與液位計',li([t.d[0]?(BY.has(t.d[2])?row(t.d[2]):'<b>手動測深管</b>')+'<p class="tank-u">手動測深。測深圖是示意圖，沒有確切位置。</p>':'',t.d[1]?'<b>現場液位計</b><small>測深圖列有現場讀值，沒有確切位置。</small>':''].filter(Boolean))):'')
+    +sec('相鄰',`<dl class="tank-d">${Object.keys(TNF).filter(k=>t.a[k]).map(k=>`<dt>${TNF[k]}</dt><dd>${t.a[k].map(v=>v[0]&&typeof v!=='string'&&tnT(v[0])?`<button class="link" data-u="tank/loc/${+v[0]}">${tk(v)}</button>`:tk(v)).join('、')}</dd>`).join('')}</dl>`)
+    +`<p class="mut tank-n">還沒和現場核對。依據 ${D.doc.map(x=>`${E(x[1])} <span class="num">${E(x[0])}</span>`).join('、')}。</p>`;
+  m.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{st.a=`tank/loc/${n}/${b.dataset.tl}`;history.replaceState(st,'');const y=scrollY;tnItem(n,b.dataset.tl);scrollTo(0,y)});tnMap(I,t.g[k]);
+}
+function tnMap(I,G){                                                      // 進來時停在該艙，可拖曳和縮放
+  const v=$('tnv'),p=$('tnp'),X=G.flat().map(q=>q[0]),Y=G.flat().map(q=>q[1]),mx=(Math.min(...X)+Math.max(...X))/2,my=(Math.min(...Y)+Math.max(...Y))/2,fit=()=>v.clientWidth/I[0];let z=0;
+  const zoom=(s,x,y)=>{const cx=x==null?(v.scrollLeft+v.clientWidth/2)/z:x,cy=y==null?(v.scrollTop+v.clientHeight/2)/z:y;z=Math.max(fit(),Math.min(1.6,s));p.style.width=I[0]*z+'px';p.style.height=I[1]*z+'px';v.scrollLeft=cx*z-v.clientWidth/2;v.scrollTop=cy*z-v.clientHeight/2};
+  zoom(Math.max(.5,v.clientWidth/900),mx,my);const mid=()=>z<=fit()*1.01?[mx,my]:[];$('tn0').onclick=()=>zoom(0);$('tn1').onclick=()=>zoom(z/1.5);$('tn2').onclick=()=>zoom(z*1.5,...mid());
+}
+const tnOf=x=>{                                                          // 編碼屬於哪個艙：感測器、測深管、速閉閥，其次看名稱
+  const T=tnD().T;if(x[9]&&T[+x[9].tank])return +x[9].tank;for(const n in T)if((T[n].d[2]===x[0]||T[n].q.some(q=>q[0]===x[0])))return +n;
+  const r=`${x[2]||''} ${x[3]||''}`.match(/\b(?:TANK|TK)[\s_.-]*0*(\d{1,3})\b/i);return r&&T[+r[1]]?+r[1]:0;
+};
+mod({id:'tank',dept:'機艙',tools:[{id:'loc',name:'艙櫃位置',desc:'輸入艙號，在 Tank plan 上看油艙、水艙在哪裡',icon:'<path d="M3 8h18l-2.5 9h-13z"/><path d="M9.5 8v9M14.5 8v9"/><path d="M7 8V5h4"/>',ready:()=>!!(tnD()&&tnD().T),view:()=>{const [,,n,k]=st.a.split('/');n&&tnT(n)?tnItem(n,k):tnList()}}],
+  card:x=>{const n=tnD()&&tnOf(x);return n?sec('艙櫃位置',li([tnRow(n)])):''},
+  search:t=>{
+    if(!tnD())return '';const n=tnNo(t);
+    if(n){Promise.resolve().then(()=>{const b=$('tnf');if(b)m.prepend(b)});return `<div id="tnf">${sec('艙櫃位置',li([tnRow(n)]))}</div>`}   // 艙號完全符合時移到最上面
+    if(!/[^\x00-\x7f]{2}|[a-z]{4}/i.test(t))return '';const a=tnHit(t);return a.length?sec(`艙櫃位置（${a.length}）`,li(a.slice(0,8).map(tnRow))):'';
+  }});
 </script>
 <script>boot()</script>
 </body></html>
