@@ -84,7 +84,7 @@ main[data-cav]::before{content:attr(data-cav);display:block;border:1px solid var
 .deck-s{flex:none;width:38px;height:38px;object-fit:contain;background:#fff;border-radius:5px;box-shadow:0 0 0 1px var(--line)}.deck-n{flex:none;font-size:21px}
 .deck-h{display:flex;gap:14px;align-items:center}.deck-h .deck-s{width:56px;height:56px}.deck-h>div{flex:1;min-width:0}.deck-h small{color:var(--mut);font-size:14.5px;line-height:1.35;display:block}.deck-h>b{font-size:36px;line-height:1}
 .deck-r{margin:12px 0 0}.deck-c{margin-top:16px}.deck-c b{font-size:18px;margin-left:3px}.deck-x li{padding:8px 14px;font-size:16px}
-.deck-m{position:relative;margin:0 -16px;border-block:1px solid var(--line);background:#fff}.deck-v{display:grid;align-content:safe center;height:min(46vh,400px);overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.deck-v>div{position:relative;margin:auto}
+.deck-m{position:relative;margin:0 -16px;border-block:1px solid var(--line);background:#fff}.deck-v{display:grid;align-content:safe center;height:min(46vh,400px);overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}@media (hover:hover) and (pointer:fine){.deck-v{cursor:grab}.deck-v:active{cursor:grabbing}}.deck-v>div{position:relative;margin:auto}
 .deck-v img{display:block;width:100%;height:100%}.deck-v svg{position:absolute;inset:0;width:100%;height:100%;stroke:#d100b5;stroke-width:var(--w)}.deck-v path{opacity:0}.deck-v .on{stroke-width:calc(var(--w)*1.7)}.deck-v .on path{opacity:.75}.deck-v .on circle{fill:#d100b533}
 .deck-b{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}.deck-b p{margin:0}.deck-z{display:flex;gap:6px;flex:none}.deck-z button{min-width:46px;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;display:grid;place-items:center;cursor:pointer}.deck-z svg{width:22px;height:22px}
 [data-pl][aria-current=true]{box-shadow:inset 5px 0 0 #d100b5;background:var(--sel)}[data-pl]{padding-left:16px}.deck-src{margin-top:24px}
@@ -116,7 +116,10 @@ main[data-cav]::before{content:attr(data-cav);display:block;border:1px solid var
 .eto-g{margin:12px -16px 4px}
 .fire-n{flex:none;min-width:66px;font-size:19px}.fire-w{font-style:normal;font-weight:600;color:var(--ink);border-left:4px solid var(--amb);padding-left:6px}
 .fire-h{display:flex;gap:16px;align-items:center;margin-bottom:16px}.fire-h>b{flex:none;font-size:34px;line-height:1}.fire-h>div{min-width:0}.fire-h h1{margin:0}.fire-h small{color:var(--mut);font-size:15px}
-.fire-v circle{fill:transparent;opacity:.55}.fire-v g[data-fi]{cursor:pointer}.fire-v .on circle{opacity:1}
+.fire-v canvas{display:block;width:100%;height:100%}.fire-v g{cursor:pointer;color:#b0009a}.fire-v .fire-b{color:#0b57d0}.fire-v circle{fill:transparent;stroke:currentColor}.fire-v .on circle{fill:#d100b533}.fire-v .on.fire-b circle{fill:#0b57d033}.fire-v .sel circle{fill:#ffb70088;stroke-width:calc(var(--w)*1.7)}
+.fire-v text{font:700 calc(var(--w)*5.2px) var(--num);text-anchor:middle;fill:currentColor;stroke:#fff;stroke-width:calc(var(--w)*1.6);stroke-linejoin:round;paint-order:stroke}
+.fire-i{position:absolute;left:10px;right:10px;bottom:10px;max-width:420px;margin:auto;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 3px 14px #0004}.fire-i.top{bottom:auto;top:10px}.fire-i[hidden]{display:none}
+.fire-i>div{display:flex;gap:12px;align-items:flex-start}.fire-i>div>b{font-size:22px;line-height:1.2}.fire-i span{flex:1;min-width:0}.fire-i span b,.fire-i small{display:block}.fire-i small{color:var(--mut);font-size:14.5px;line-height:1.45}.fire-x{flex:none;width:44px;height:44px;margin:-8px -10px 0 0;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}.fire-x svg{width:22px;height:22px}.fire-i .link{min-height:44px;margin-bottom:-8px}
 .path-tks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.path-tks button{min-height:60px;font-size:20px}.path-tks small{font-size:12.5px;margin-top:2px}
 .path-nm{font-weight:500;font-size:14.5px;color:var(--mut);margin-left:8px}
 .path-by button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:10px 4px;font-size:14.5px;line-height:1.4;color:var(--mut);cursor:pointer}.path-by button:focus-visible{outline:3px solid var(--acc)}.path-by b.num{display:inline;font-size:16.5px;color:var(--ink);margin-right:4px}
@@ -304,11 +307,11 @@ function toolList(){
 function more(){
   const n=Object.keys(PK).length,th=LS.get('th','auto');
   m.innerHTML=status()+sec('這支裝置上的資料',li([`<b>編碼資料</b><small>${E(day(have().data))}，${d.X.length.toLocaleString()} 筆</small>`,`<b>PID 圖檔</b><small>${n?E(day(have().pid))+'，'+n+' 張':'還沒匯入'}</small>`,`<b>離線使用</b><small>${ready?'已可離線使用':'準備中，請保持連線'}</small>`]))
-  +'<p class="act"><button class="btn" id="up">匯入資料檔或 PID 圖檔</button></p><p class="mut">資料只存在這支裝置，不會上傳。</p>'
+  +'<p class="act"><button class="btn" id="up">匯入資料檔或 PID 圖檔</button></p>'+ALT()+'<p class="mut">資料只存在這支裝置，不會上傳。</p>'
   +sec('外觀',`<div class="seg3">${[['auto','跟隨手機'],['light','淺色'],['dark','深色']].map(t=>`<button data-th="${t[0]}" aria-pressed="${th===t[0]}">${t[1]}</button>`).join('')}</div>`)
   +(d.K?sec('色帶代表的介質',`<div class="leg">${Object.keys(MED).map(k=>`<span class="b-${k}"><i class="band"></i>${MED[k]}</span>`).join('')}<span class="b-none"><i class="band"></i>其他</span></div><p class="mut">依 ISO 14726 的分類色，按系統標示。不代表現場管路的實際色標。</p>`):'')
   +sec('編碼怎麼讀',li([['設備','系統 . 項目 . 序號'],['管線','系統 - 管線號 - 管徑'],['管件','系統 . 管線號＋第幾件']].map(r=>`<b>${r[0]}</b><small>${r[1]}</small>`)))+`<p class="mut" id="ver">${DEV?'測試版：功能與資料未經確認。':''}</p>`;
-  $('up').onclick=pick;if(typeof caches!=='undefined')caches.keys().then(k=>{const v=k.find(x=>x.startsWith(DEV?'cfdev-':'cf-'));if(v&&$('ver'))$('ver').textContent+=' 程式版本 '+v.split('-')[1]});
+  $('up').onclick=()=>pick();altOn();if(typeof caches!=='undefined')caches.keys().then(k=>{const v=k.find(x=>x.startsWith(DEV?'cfdev-':'cf-'));if(v&&$('ver'))$('ver').textContent+=' 程式版本 '+v.split('-')[1]});
 }
 const theme=()=>{const t=LS.get('th','auto');if(document.documentElement)t==='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',t)};
 
@@ -330,8 +333,18 @@ $('cl').onmousedown=e=>e.preventDefault();$('cl').onclick=()=>{q.value='';go();q
 // ---- 資料只存在裝置的 IndexedDB，不會上傳 ----
 const db=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open(DEV?'component-finder-dev':'component-finder',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('kv',m),r=f(t.objectStore('kv'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>no(t.error)}});
 function use(j){d=j;d.X.forEach(x=>x[10]=x[0].replace(/\D/g,''));BY=new Map(d.X.map(x=>[x[0],x]));N=d.X.map(x=>((x[9]&&x[9].kw||'')+' '+x[2]+' '+d.S[sf(x)][0]).toLowerCase());document.body.classList.remove('nodata');render();if(st.v==='find'&&matchMedia('(hover: hover) and (pointer: fine)').matches)q.focus()}
-function pick(){busy=1;$('f').value='';$('f').click()}
-$('f').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let nd=null,np=0,err='';
+// Android 的一般選檔視窗可能只列相機和相片，所以先用檔案管理員的選檔功能，沒有才退回 input；另留一顆按鈕換另一種方式
+const AND=typeof navigator!=='undefined'&&/Android/i.test(navigator.userAgent),ALT=()=>AND?'<p><button class="link" data-act="alt">選不到檔案？換一種方式選</button></p>':'';
+const altOn=()=>{const b=m.querySelector('[data-act=alt]');if(b)b.onclick=()=>pick(1)};
+function pickIn(){const f=$('f');f.value='';if(AND)f.accept='application/*,text/*';else f.removeAttribute('accept');f.click()}   // 不收相片和影片，系統就不會只給相機和相簿
+async function pickFs(){
+  let H;try{H=await window.showOpenFilePicker({multiple:true})}catch(e){if(e.name==='AbortError')busy=0;else pickIn();return}
+  try{await take(await Promise.all(H.map(h=>h.getFile())))}catch(_){const t='讀不到選的檔案。請先把檔案下載到手機，再選一次。';d?note(t):empty(t)}
+}
+let how='';
+function pick(alt){busy=1;const fs=AND&&typeof window.showOpenFilePicker==='function';how=alt===1&&how!=='in'&&fs?'in':fs?'fs':'in';how==='fs'?pickFs():pickIn()}
+$('f').onchange=e=>take([...e.target.files]);
+async function take(F){if(!F.length)return;let nd=null,np=0,err='';
   for(const f of F){
     try{
       if(await f.slice(0,7).text()==='CFPID1\n'){
@@ -349,12 +362,12 @@ $('f').onchange=async e=>{const F=[...e.target.files];if(!F.length)return;let nd
   }
   navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
   if(nd)use(nd);else if(d)render();else return empty(err||'PID 圖檔已存好，還需要匯入「編碼資料」.json 檔。');
-  if(err||nd||np)note(err||`已匯入${nd?'編碼資料':''}${nd&&np?'和':''}${np?` ${np} 張 PID 圖`:''}。${newer().length?'但還不是最新版：'+newer().map(x=>x.t).join('、')+'。':''}`)};
+  if(err||nd||np)note(err||`已匯入${nd?'編碼資料':''}${nd&&np?'和':''}${np?` ${np} 張 PID 圖`:''}。${newer().length?'但還不是最新版：'+newer().map(x=>x.t).join('、')+'。':''}`)}
 function setPk(hs){PK={};(hs||[]).forEach(h=>PK[h.no]=h)}
 function empty(err){
   document.body.classList.add('nodata');$('hf').hidden=true;$('ht').hidden=false;$('ht').className='row root';$('hs').hidden=true;$('hn').textContent='查編碼';
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  m.innerHTML=(err?`<div class="warn">${err}</div>`:'')+(app?'':`<h1>1. 加入主畫面</h1><p>${ios?'用 Safari 開啟這頁，按「分享」，再選「加入主畫面」。':'按瀏覽器選單，再選「安裝應用程式」或「加到主畫面」。'}</p>${ios?'<p><b>加入後，請從主畫面的圖示開啟，再匯入資料。</b>在 Safari 裡匯入的資料不會帶過去。</p>':''}`)+`<h1>${app?'':'2. '}匯入資料檔</h1><p>選擇收到的「編碼資料」.json 檔。只需匯入一次，之後離線也能查。</p><button class="btn" id="im">選擇資料檔</button><p class="mut">資料只存在這支裝置，不會上傳。</p>`;$('im').onclick=pick}
+  m.innerHTML=(err?`<div class="warn">${err}</div>`:'')+(app?'':`<h1>1. 加入主畫面</h1><p>${ios?'用 Safari 開啟這頁，按「分享」，再選「加入主畫面」。':'按瀏覽器選單，再選「安裝應用程式」或「加到主畫面」。'}</p>${ios?'<p><b>加入後，請從主畫面的圖示開啟，再匯入資料。</b>在 Safari 裡匯入的資料不會帶過去。</p>':''}`)+`<h1>${app?'':'2. '}匯入資料檔</h1><p>選擇收到的「編碼資料」.json 檔。只需匯入一次，之後離線也能查。</p><button class="btn" id="im">選擇資料檔</button>${ALT()}<p class="mut">資料只存在這支裝置，不會上傳。</p>`;$('im').onclick=()=>pick();altOn()}
 
 // ---- 啟動（在各模組登記完之後執行）----
 function boot(){
@@ -522,12 +535,23 @@ function dkItem(i,k){
     +(A.length?sec(`${E(dkN(k))}的位置`,li(A.map((p,j)=>`<button class="rw" data-pl="${j}"><span><b>${w(p)}</b>${p[5].length>1?`<small>引線指到 ${p[5].length} 處</small>`:''}</span>${p[0]>1?`<b class="num deck-n">${p[0]} 個</b>`:''}</button>`))+'<p class="mut"># 是肋位，由圖面量出，可能差一兩格。</p>'):'')+dkSrc();
   dkBind();if(M)dkMap(M,A);
 }
-function dkMap(M,A){
-  const v=$('dkv'),p=$('dkp'),fit=()=>v.clientWidth/M[0];let z=0;
-  const zoom=(s,x,y)=>{const cx=x==null?(v.scrollLeft+v.clientWidth/2)/z:x,cy=y==null?(v.scrollTop+v.clientHeight/2)/z:y;z=Math.max(fit(),Math.min(1.6,s));p.style.width=M[0]*z+'px';p.style.height=M[1]*z+'px';v.style.setProperty('--w',2.5/z);v.scrollLeft=cx*z-v.clientWidth/2;v.scrollTop=cy*z-v.clientHeight/2};
+// 平面圖操作：按鈕、滾輪、雙指縮放；手機單指捲動用瀏覽器原生的，滑鼠用拖曳。onz(z) 在每次縮放後呼叫
+function dkMap(M,A,onz){
+  const v=$('dkv'),p=$('dkp'),fit=()=>v.clientWidth/M[0],lim=s=>Math.max(fit(),Math.min(1.6,s));let z=0;
+  const size=s=>{z=s;p.style.width=M[0]*z+'px';p.style.height=M[1]*z+'px';v.style.setProperty('--w',2.5/z);if(onz)onz(z)};
+  const zoom=(s,x,y)=>{const cx=x==null?(v.scrollLeft+v.clientWidth/2)/z:x,cy=y==null?(v.scrollTop+v.clientHeight/2)/z:y;size(lim(s));v.scrollLeft=cx*z-v.clientWidth/2;v.scrollTop=cy*z-v.clientHeight/2};
+  const at=(s,x,y,nx=x,ny=y)=>{let r=p.getBoundingClientRect();const a=(x-r.left)/z,b=(y-r.top)/z;size(lim(s));r=p.getBoundingClientRect();v.scrollLeft+=r.left+a*z-nx;v.scrollTop+=r.top+b*z-ny};      // 以手指或游標的位置為中心
   const pick=(j,s)=>{const q=A[j];m.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-current',+b.dataset.pl===j));p.querySelectorAll('g').forEach(g=>g.classList.toggle('on',+g.dataset.j===j));zoom(s||Math.max(z,.6),q[5][0][0],q[5][0][1])};
   z=fit();A.length?pick(0,.6):zoom(.45,M[0]/2,M[1]/2);
   $('dk0').onclick=()=>zoom(0);$('dk1').onclick=()=>zoom(z/1.5);$('dk2').onclick=()=>zoom(z*1.5);
+  v.addEventListener('wheel',e=>{const s=lim(z*Math.exp(-e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey?.01:.002)));if(e.ctrlKey||Math.abs(s-z)>1e-6)e.preventDefault();if(s!==z)at(s,e.clientX,e.clientY)},{passive:false});      // 已經縮到全圖時，滾輪照常捲動頁面
+  let T=null;const two=e=>{const [a,b]=e.touches;return [Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2]};
+  v.addEventListener('touchstart',e=>{T=e.touches.length===2?two(e):null},{passive:true});
+  v.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;if(e.cancelable)e.preventDefault();const n=two(e);if(T&&T[0]>5)at(z*n[0]/T[0],T[1],T[2],n[1],n[2]);T=n},{passive:false});
+  v.addEventListener('touchend',e=>{T=e.touches.length===2?two(e):null},{passive:true});v.addEventListener('gesturestart',e=>e.preventDefault());
+  let D=null,mv=0;v.addEventListener('pointerdown',e=>{mv=0;if(e.pointerType==='mouse'&&e.button===0)D=[e.clientX,e.clientY]});
+  v.addEventListener('pointermove',e=>{if(!D)return;if(!(e.buttons&1)){D=null;return}mv+=Math.abs(e.clientX-D[0])+Math.abs(e.clientY-D[1]);if(mv>5){if(!v.hasPointerCapture(e.pointerId))v.setPointerCapture(e.pointerId);v.scrollLeft-=e.clientX-D[0];v.scrollTop-=e.clientY-D[1];D=[e.clientX,e.clientY]}});
+  v.addEventListener('pointerup',()=>D=null);v.addEventListener('dragstart',e=>e.preventDefault());v.addEventListener('click',e=>{if(mv>5){mv=0;e.stopImmediatePropagation()}},true);
   m.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{pick(+b.dataset.pl);const r=v.getBoundingClientRect(),h=document.querySelector('header').offsetHeight;if(r.top<h)scrollBy(0,r.top-h-8)});
 }
 mod({id:'deck',dept:'甲板',tools:[{id:'safety',name:'救生消防設備',desc:'每層甲板有哪些救生、消防設備，數量和位置',icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5m5 5L18 18m0-12-3.5 3.5m-5 5L6 18"/>',ready:()=>!!(DK.D&&DK.D.I),view:dkView}],
@@ -905,14 +929,42 @@ function fiView(){
 function fiItem(k){
   const v=FI.D.A[k],T=fiT(k),K=Object.keys(FI.D.A).sort(),i=K.indexOf(k),M=v[7]!=null&&DK.D&&DK.D.M&&DK.D.M[v[1]];title(k);
   const same=K.filter(x=>x!==k&&FI.D.A[x][1]===v[1]&&FI.D.A[x][2]===v[2]),on=M?[k,...K.filter(x=>x!==k&&FI.D.A[x][1]===v[1]&&FI.D.A[x][7]!=null)]:[];
-  const R=[['位置',v[2]],['甲板',fiN(v[1])],['肋位',fiP(v)],['測試清單',v[3]||(T[6]?'沒有列':'')],['清單週次',v[4]],['型號',T[2]],['廠家料號',T[3]],['船廠料號',T[4]],['防護等級',T[5]&&'IP'+T[5]],['圖上項次',v[0]]].filter(r=>r[1]);
+  const R=[['位置',v[2]],['甲板',fiN(v[1])],['肋位',fiP(v)],['測試清單',v[3]||(T[6]?'沒有列':'')],['清單週次',v[4]],['蜂鳴器',T[6]?(T[7]?'有':'沒有'):''],['型號',T[2]],['廠家料號',T[3]],['船廠料號',T[4]],['防護等級',T[5]&&'IP'+T[5]],['圖上項次',v[0]]].filter(r=>r[1]);
   m.innerHTML=`<div class="fire-h"><b class="num">${E(k)}</b><div><h1>${E(v[2])}</h1><small>${E(T[0])}</small></div></div>`
     +(v[9]?`<div class="warn"><b>位置待確認。</b>圖上是 ${E(v[2])}，測試清單寫 ${E(v[3])}。以火警主機顯示的為準。</div>`:T[6]&&!v[3]?'<div class="warn">測試清單沒有列這個探測器，排測試時要另外加。</div>':'')
-    +(M?`<div class="deck-m"><div class="deck-v fire-v" id="dkv" tabindex="0" role="group" aria-label="${E(fiN(v[1]))}平面圖"><div id="dkp"><img alt="" src="data:image/webp;base64,${E(M[2])}"><svg viewBox="0 0 ${+M[0]} ${+M[1]}" aria-hidden="true">${on.map((x,j)=>{const q=FI.D.A[x];return `<g data-j="${j}"${j?` data-fi="${E(x)}"`:''}><circle cx="${+q[7]}" cy="${+q[8]}" r="${j?15:22}"/></g>`}).reverse().join('')}</svg></div></div></div><div class="deck-b"><p class="mut deck-t">船首朝右。粗圈是這一個，細圈是同層其他位址，可以點。</p><div class="deck-z"><button id="dk0">全圖</button><button id="dk1" aria-label="縮小">${svg('<path d="M5 12h14"/>')}</button><button id="dk2" aria-label="放大">${svg('<path d="M5 12h14M12 5v14"/>')}</button></div></div>`:v[7]==null?'<p class="mut">裝在控制台內，圖上沒有標確切位置。</p>':'')
+    +(M?`<div class="deck-m"><div class="deck-v fire-v" id="dkv" tabindex="0" role="group" aria-label="${E(fiN(v[1]))}平面圖"><div id="dkp"><img alt="" src="data:image/webp;base64,${E(M[2])}"><svg viewBox="0 0 ${+M[0]} ${+M[1]}" aria-hidden="true">${on.map((x,j)=>{const q=FI.D.A[x];return `<g data-j="${j}" data-fi="${E(x)}" class="${fiDet(x)?'':'fire-b'}"><circle cx="${+q[7]}" cy="${+q[8]}" r="15"/><text x="${+q[7]}" y="${+q[8]}">${E(x)}</text></g>`}).reverse().join('')}</svg></div></div><div class="fire-i" id="fii" aria-live="polite" hidden></div></div><div class="deck-b"><p class="mut deck-t">船首朝右，粗圈是這一個。點圈或編號看資訊。藍色是手動按鈕。</p><div class="deck-z"><button id="dk0">全圖</button><button id="dk1" aria-label="縮小">${svg('<path d="M5 12h14"/>')}</button><button id="dk2" aria-label="放大">${svg('<path d="M5 12h14M12 5v14"/>')}</button></div></div>`:v[7]==null?'<p class="mut">裝在控制台內，圖上沒有標確切位置。</p>':'')
     +`<dl>${R.map(r=>`<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl><p class="mut">${E(T[1])}。肋位由圖面量出，可能差一兩格。</p>`
     +(same.length?sec(`同一處的其他位址（${same.length}）`,li(same.map(fiRow))):'')+sec('前後位址',li([K[i-1],K[i+1]].filter(Boolean).map(fiRow)))+fiSrc();
-  if(M)dkMap(M,on.map(x=>[1,0,'CL',0,0,[[FI.D.A[x][7],FI.D.A[x][8]]]]));
-  m.querySelectorAll('[data-fi]').forEach(g=>g.onclick=()=>nav('use',fiU(g.dataset.fi)));
+  if(M)fiMap(M,v[1],on);
+}
+// 平面圖：灰階底圖、編號、點編號看資訊
+function fiMap(M,f,on){
+  const v=$('dkv'),p=$('dkp'),G=[...p.querySelectorAll('g')].reverse(),X=on.map(k=>[FI.D.A[k][7],FI.D.A[k][8]]);
+  fiGray(p.querySelector('img'),f);
+  dkMap(M,X.map(q=>[1,0,'CL',0,0,[q]]),z=>{                                // 編號大小固定，疊在一起的先藏起來，放大後出現；選到的優先
+    const B=[],pri=G.map((_,j)=>j).sort((a,b)=>G[b].classList.contains('sel')-G[a].classList.contains('sel')||a-b);
+    for(const j of pri){const r=(j?Math.max(15,4/z):Math.max(22,9/z)),[c,t]=G[j].children,y=X[j][1]-r-4/z,b=[X[j][0]-23/z,y-13/z,X[j][0]+23/z,y+2/z],hit=(z<.3&&j&&!G[j].classList.contains('sel'))||B.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
+      c.setAttribute('r',r);t.setAttribute('y',y);t.style.display=hit?'none':'';if(!hit)B.push(b)}
+    FI.dz=z;
+  });
+  const box=$('fii'),sel=j=>{
+    G.forEach((g,i)=>g.classList.toggle('sel',i===j));box.hidden=j<0;if(j<0)return;const k=on[j],q=FI.D.A[k],T=fiT(k),r=v.getBoundingClientRect(),c=G[j].children[0].getBoundingClientRect();
+    G[j].children[1].style.display='';box.classList.toggle('top',(c.top+c.bottom)/2>r.top+r.height/2);                  // 資訊放在另外半邊，不蓋住點到的位置
+    box.innerHTML=`<div><b class="num">${E(k)}</b><span><b>${E(q[2])}</b><small>${E(T[0])}${T[6]?`<br>蜂鳴器：${T[7]?'有':'沒有'}`:''}<br>${E(T[2])}　IP${E(T[5])}${fiW(k)?`<br><i class="fire-w">${q[9]?'位置待確認，清單寫 '+E(q[3]):'測試清單沒列'}</i>`:''}</small></span><button class="fire-x" aria-label="關閉">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div>${j?`<button class="link" data-u="${E(fiU(k))}">看完整資料</button>`:''}`;
+    box.querySelector('.fire-x').onclick=()=>sel(-1);
+  };
+  v.addEventListener('click',e=>{                                          // 點圈或編號都算，取最近的，不必點得很準
+    const g=e.target.closest('g[data-fi]');if(g)return sel(on.indexOf(g.dataset.fi));
+    const r=p.getBoundingClientRect(),d=X.map(q=>Math.hypot(r.left+q[0]*FI.dz-e.clientX,r.top+q[1]*FI.dz-e.clientY)),j=d.indexOf(Math.min(...d));sel(d[j]<24?j:-1);
+  });
+}
+// 底圖轉灰階並調淡：在裝置上即時轉換，不另存圖檔。大圖用 CSS filter 在手機上吃記憶體，所以畫進 canvas
+function fiGray(im,f){
+  const put=c=>{c.className='fire-g';im.replaceWith(c)};if(FI.g&&FI.g[0]===f&&FI.g[2]===d.M.deck)return put(FI.g[1]);
+  im.style.visibility='hidden';const back=()=>{im.style.visibility='';im.style.filter='grayscale(1)'};im.onerror=back;
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const g=x.getImageData(0,0,c.width,c.height),a=g.data;
+    for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=255-(255-(a[i]*77+a[i+1]*150+a[i+2]*29>>8))*.7;x.putImageData(g,0,0);FI.g=[f,c,d.M.deck];if(im.isConnected)put(c)}catch(e){console.error(e);back()}};
+  if(im.complete&&im.naturalWidth)im.onload();
 }
 mod({id:'fire',dept:'甲板',tools:[{id:'addr',name:'火警位址',desc:'輸入位址，例如 3.18，查探測器或手動按鈕的位置和型號',icon:'<circle cx="12" cy="10" r="6.5"/><circle cx="12" cy="10" r="2"/><path d="M7 20h10M12 16.5V20"/>',ready:()=>!!(FI.D&&FI.D.A),view:fiView}],
   search:t=>{if(!FI.D||!FI.D.A)return '';const n=fiNum(t),h=n.length?n:/[^\x00-\x7f]{2}|[a-z]{3}/i.test(t)?fiHit(t):[];return h.length?sec(`火警位址（${h.length}）`,li(h.slice(0,6).map(fiRow))+(h.length>6?`<p><button class="link" data-u="fire/addr/q/${E(encodeURIComponent(t))}">看全部 ${h.length} 個</button></p>`:'')):''}});
