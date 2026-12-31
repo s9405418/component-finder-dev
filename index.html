@@ -109,6 +109,7 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .eto-x{flex-wrap:wrap}
 .eto-h+h1+.warn{margin-top:14px}
 .eto-s{cursor:default}
+.eto-g{margin:12px -16px 4px}
 .path-tks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.path-tks button{min-height:60px;font-size:20px}.path-tks small{font-size:12.5px;margin-top:2px}
 .path-nm{font-weight:500;font-size:14.5px;color:var(--mut);margin-left:8px}
 .path-by button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:10px 4px;font-size:14.5px;line-height:1.4;color:var(--mut);cursor:pointer}.path-by button:focus-visible{outline:3px solid var(--acc)}.path-by b.num{display:inline;font-size:16.5px;color:var(--ink);margin-right:4px}
@@ -693,6 +694,24 @@ const eTT=n=>/吃水/.test(eTN(n))?n+'A':'TK '+(+n);
 const eJB=t=>{const D=ETO.D,n=+t[0].slice(0,3),no=t[4]>=0&&(D.I[t[4]][0].match(/_LI(\d)$/)||[])[1],two=eIdx().tk.get(t[0].slice(0,3)).filter(x=>x[4]>=0).length>1;return no?['JB-TK.'+n+t[0][3]+(two?'、823_TK'+t[0].slice(0,3)+'_'+no+'_LI'+no:''),D.JB.includes(t[0])]:null};
 const eRT=n=>eRow(eGo('t',n),ICT,eTT(n)+'　'+eTN(n),eIdx().tk.get(n).map(t=>t[0]+' '+eTM[t[1]]).join(' · '));
 const eMore=(t,a,f)=>a.length?sec(`${t}（${a.length}）`,li(a.slice(0,ETO.m).map(f))+(a.length>ETO.m?`<p class="mut">只列前 ${ETO.m} 筆，多打幾個字可以縮小範圍。</p>`:'')):'';
+// 打到一半：列出開頭相符的編號。鍵依「盤、艙、標籤、迴路、點位、電纜」排，[顯示的編號,有分隔的鍵,無分隔的鍵,連結,畫列]
+const eNK=s=>s.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
+function eKeys(){
+  const D=ETO.D,X=eIdx();if(X.K)return X.K;const K=[],add=(n,u,f,k=n)=>K.push([n,eNK(k),eCk(k),u,f]);
+  for(const b in D.B)add(b,eGo('b',b),()=>eRB(b));
+  for(const n of X.tk.keys()){const u=eGo('t',n),f=()=>eRT(n);add(eTT(n),u,f);if(/^TK/.test(eTT(n)))add(eTT(n),u,f,String(+n))}
+  for(const t of D.T){const j=eJB(t);if(j)for(const l of j[0].split('、'))add(l,eGo('i',t[4]),()=>eRow(eGo('i',t[4]),ICI,l,eTN(t[0].slice(0,3))+' · '+D.I[t[4]][5]+' '+D.I[t[4]][6]+' 通道 '+D.I[t[4]][7],1))}
+  D.C.forEach((c,i)=>{const l=D.L.find(l=>c[0].startsWith(l[1]));if(l){const n=l[0]+c[0].slice(l[1].length);add(n,eGo('w',i),()=>eRow(eGo('w',i),ICW,n,l[2]+' · '+ePl(D.Z[c[2]])[0]+' → '+ePl(D.Z[c[3]])[0],1))}});
+  for(const z of X.R)if(!eSpare(z.r)||z.r[9])add(eName(z.b,z.r),eGo('c',z.b,z.r[0]),()=>eRR([z.b,z.r]));
+  D.I.forEach((r,i)=>r[0]&&add(r[0],eGo('i',i),()=>eRI(i)));D.C.forEach((c,i)=>add(c[0],eGo('w',i),()=>eRC(i)));
+  return X.K=K;
+}
+function eSug(t,o){
+  const a=eNK(t),b=eCk(t);if(!b)return [];
+  const seen=new Set([...o.t.map(n=>eGo('t',n)),...o.b.map(n=>eGo('b',n)),...o.r.map(z=>eGo('c',z[0],z[1][0])),...o.c.map(i=>eGo('w',i)),...o.i.map(i=>eGo('i',i))]),K=eKeys();
+  let h=K.filter(k=>k[1].startsWith(a));if(!h.length)h=K.filter(k=>k[2].startsWith(b));
+  return h.filter(k=>!seen.has(k[3])&&!o.b.some(n=>k[0].startsWith(n+'-'))&&seen.add(k[3]));
+}
 // ---- 詳細內容 ----
 const eDL=a=>`<dl>${a.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[2]?x[1]:E(x[1])}</dd>`).join('')}</dl>`,eSrc=(i,p)=>p?`<p class="mut">來源 <span class="num">${E(ETO.D.docs[i])}</span> 第 ${p} 頁</p>`:'';
 const eHead=(a,b,c)=>`<div class="eto-h"><b class="num">${E(a)}</b>${c?`<i>${E(c)}</i>`:''}</div><h1>${E(b)}</h1>`;
@@ -739,10 +758,14 @@ function ePoint(i){
 // ---- 工具畫面 ----
 const eUnit=o=>o.t.length+o.b.length+o.r.length+o.c.length+o.i.length;
 function eResult(t){
-  const o=eFind(t),how=o.how?`<p class="mut">${E(o.how)}</p>`:'';
+  const o=eFind(t);let how=o.how?`<p class="mut">${E(o.how)}</p>`:'';
+  const g=eSug(t,o),gs=eMore('開頭相符的編號',g,k=>k[4]());
+  if(!eUnit(o)&&g.length)return gs;
   if(!eUnit(o))return `<div class="warn">圖面資料裡查不到「${E(t)}」。</div>`;
+  const one=o.b.length===1||eUnit(o)===1||o.r.length===1&&!o.t.length&&!o.i.length&&o.c.length<=o.r[0][1][8].length;
+  if(one&&g.length)how=`<div class="chips eto-g">${g.slice(0,12).map(k=>`<button data-u="${E(k[3])}">${E(k[0])}</button>`).join('')}</div>`+how;else how+=gs;
   if(o.r.length===1&&!o.t.length&&!o.b.length&&!o.i.length&&o.c.length<=o.r[0][1][8].length)return how+eCircuit(...o.r[0]);
-  if(o.b.length===1)return(o.r.length?how+li(o.r.map(eRR)):'')+eBoard(o.b[0]);
+  if(o.b.length===1)return how+(o.r.length?li(o.r.map(eRR)):'')+eBoard(o.b[0]);
   if(eUnit(o)===1)return how+(o.t.length?eTank(o.t[0]):o.c.length?eCable(o.c[0]):ePoint(o.i[0]));
   return how+eMore('艙櫃',o.t,eRT)+eMore('配電盤',o.b,eRB)+eMore('供電迴路',o.r,eRR)+eMore('電纜',o.c,eRC)+eMore('IAS 點位',o.i,eRI);
 }
@@ -763,7 +786,7 @@ function eView(m){
 }
 mod({id:'eto',dept:'電機',tools:[{id:'power',name:'查電源與電纜',desc:'盤號、電纜號、標籤、艙號或警報，查電源、兩端位置和接線',icon:'<path d="M13 3 6 13h5l-1 8 8-11h-5z"/>',ready:()=>!!ETO.D,view:eView}],
   card(x){if(!ETO.D||x[1]===1)return '';const o=eFind(x[0]),tn=o.i.length===1&&eIdx().tk&&(x[0].match(/_(?:TK|LI)(\d{3})_/)||[])[1];if(tn&&eIdx().tk.has(tn))return sec('艙櫃與接線',li([eRT(tn),eRI(o.i[0])]));if(!o.r.length&&!o.c.length)return '';return sec('供電與電纜',li([...o.r.slice(0,4).map(eRR),eRow(eGo('q',x[0]),ICW,'全部相關電纜與點位',`${o.r.length} 個迴路，${o.c.length} 條電纜，${o.i.length} 個 IAS 點位`)]))},
-  search(t){if(!ETO.D||cur||t.length<3)return '';const o=eFind(t),n=eUnit(o);if(!n)return '';const a=[...o.t.map(eRT),...o.b.map(eRB),...o.r.map(eRR),...o.c.map(eRC),...o.i.map(eRI)].slice(0,4);if(n>4)a.push(eRow(eGo('q',t),ICB,'在電機工具看全部',`共 ${n} 筆`));return sec('電機',li(a))}});
+  search(t){if(!ETO.D||cur||t.length<3)return '';const o=eFind(t),n=eUnit(o);if(!n){const g=eSug(t,o);return g.length?sec('電機',li([...g.slice(0,4).map(k=>k[4]()),...(g.length>4?[eRow(eGo('q',t),ICB,'在電機工具看全部',`共 ${g.length} 筆`)]:[])])):''}const a=[...o.t.map(eRT),...o.b.map(eRB),...o.r.map(eRR),...o.c.map(eRC),...o.i.map(eRI)].slice(0,4);if(n>4)a.push(eRow(eGo('q',t),ICB,'在電機工具看全部',`共 ${n} 筆`));return sec('電機',li(a))}});
 </script>
 <script>
 // 管路路徑模組：LO 駁運與設備隔離。資料在 d.M.path，由 path_lo.py 產生
