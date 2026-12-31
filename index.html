@@ -80,6 +80,7 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .vb p{margin:2px 0 8px;font-size:15px;color:#50636b}.vb .bs{display:flex;gap:8px;margin-top:10px}.vb button{flex:1;min-height:48px;border:1px solid #0b5f76;border-radius:12px;background:none;color:#0b5f76;font-size:16px}.vb button.m{background:#0b3b4a;color:#fff}
 .lg{display:inline-flex;align-items:center;gap:7px;margin-right:16px;color:#0e1f25;font-weight:600}.lg i{width:22px;height:6px;border-radius:3px;background:var(--k)}.lg.sq i{width:18px;height:14px;background:none;border:3px solid var(--k)}
 @media(prefers-reduced-motion:no-preference){main.fx>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
+main[data-cav]::before{content:attr(data-cav);display:block;border:1px solid var(--line);border-left:5px solid var(--amb);border-radius:10px;padding:10px 14px;background:var(--card);margin-bottom:16px;font-size:15px;line-height:1.45}
 .deck-s{flex:none;width:38px;height:38px;object-fit:contain;background:#fff;border-radius:5px;box-shadow:0 0 0 1px var(--line)}.deck-n{flex:none;font-size:21px}
 .deck-h{display:flex;gap:14px;align-items:center}.deck-h .deck-s{width:56px;height:56px}.deck-h>div{flex:1;min-width:0}.deck-h small{color:var(--mut);font-size:14.5px;line-height:1.35;display:block}.deck-h>b{font-size:36px;line-height:1}
 .deck-r{margin:12px 0 0}.deck-c{margin-top:16px}.deck-c b{font-size:18px;margin-left:3px}.deck-x li{padding:8px 14px;font-size:16px}
@@ -87,6 +88,9 @@ body.nodata #tabs,body.kb #tabs{display:none}
 .deck-v img{display:block;width:100%;height:100%}.deck-v svg{position:absolute;inset:0;width:100%;height:100%;stroke:#d100b5;stroke-width:var(--w)}.deck-v path{opacity:0}.deck-v .on{stroke-width:calc(var(--w)*1.7)}.deck-v .on path{opacity:.75}.deck-v .on circle{fill:#d100b533}
 .deck-b{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}.deck-b p{margin:0}.deck-z{display:flex;gap:6px;flex:none}.deck-z button{min-width:46px;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;display:grid;place-items:center;cursor:pointer}.deck-z svg{width:22px;height:22px}
 [data-pl][aria-current=true]{box-shadow:inset 5px 0 0 #d100b5;background:var(--sel)}[data-pl]{padding-left:16px}.deck-src{margin-top:24px}
+.duct-h h1{margin:0;font-size:32px;line-height:1.15}.duct-h p{margin:4px 0 0;font-size:18px}
+.duct-n{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.duct-n>b{font-size:14px;color:var(--mut)}.duct-n p{margin:2px 0;font-size:17px}.duct-n small{color:var(--mut);font-size:14.5px}
+.duct-f{margin:16px 0 0;font-size:14px}#duf{margin-bottom:16px}
 .ends{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;margin:4px 0 14px}.ends button{min-height:76px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:14px;color:var(--mut);line-height:1.25;cursor:pointer}.ends b{display:block;font:700 27px/1.15 var(--num);color:var(--ink)}.ends [aria-pressed=true]{border-color:var(--acc);background:var(--sel)}.ends svg{justify-self:center;color:var(--mut)}
 .tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}.tks button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:700 21px/1.1 var(--num);cursor:pointer;padding:4px}.tks small{display:block;font:500 11.5px/1.2 -apple-system,"PingFang TC",sans-serif;color:var(--mut)}.tks .off{opacity:.42}.tks .a{background:#1464ff;border-color:#1464ff;color:#fff}.tks .z{background:#0a7a35;border-color:#0a7a35;color:#fff}.tks .a small,.tks .z small{color:#fff}
 .tkh{font-size:14px;color:var(--mut);margin:12px 0 6px}
@@ -160,13 +164,14 @@ function keep(){st.y=scrollY;if(st.v==='find')st.a=q.value;history.replaceState(
 function nav(v,a){keep();st={v,a:a==null?'':a,n:st.n+1,t:ROOT[v]?v:st.t||'find'};history.pushState(st,'');render();scrollTo(0,0)}
 function back(){st.n?history.back():(st={v:'find',a:'',n:0},history.replaceState(st,''),render())}
 function render(){
-  if(!d)return;const v=st.v,t=st.t||v;cur=null;$('hf').hidden=v!=='find';$('ht').hidden=v==='find';$('ht').className='row'+(ROOT[v]?' root':'');$('hs').hidden=v!=='item'&&v!=='sfi';$('hn').textContent=ROOT[v]||'';
+  if(!d)return;const v=st.v,t=st.t||v;cur=null;delete m.dataset.cav;$('hf').hidden=v!=='find';$('ht').hidden=v==='find';$('ht').className='row'+(ROOT[v]?' root':'');$('hs').hidden=v!=='item'&&v!=='sfi';$('hn').textContent=ROOT[v]||'';
   $('tabs').innerHTML=TABS.map(b=>`<button data-tab="${b[0]}"${b[0]===t?' aria-current="page"':''}>${svg(b[2])}${b[1]}</button>`).join('');
   if(v==='find'){q.value=st.a;go(1)}else VIEW[v](st.a);mark();star();m.classList.remove('fx');void m.offsetWidth;m.classList.add('fx');
 }
+const OP=['transfer','lo','iso'];                                       // 會告訴人要動哪些閥的工具，提醒要更明確
 const title=t=>{$('hn').textContent=t};
 const VIEW={item:c=>{const x=BY.get(c);if(!x)return void(m.innerHTML=`<div class="warn">現在的資料檔沒有 ${E(c)}。</div>`);title(d.S[sf(x)][0]);card(x);seen(c)},sfi:s=>{title(d.S[s][0]);m.innerHTML=sysPage(s)},sys:sysList,dwg:dwgList,tool:toolList,more,
-  use:a=>{const [i,k]=a.split('/'),o=MODS.find(o=>o.id===i),t=o&&toolsOf(o).find(t=>t.id===k);if(!t)return void(m.innerHTML='<div class="warn">這個工具需要較新的資料檔。</div>');title(t.name);safe(()=>(t.view(m),1),0)||note('這個工具發生錯誤。其他功能不受影響。')}};
+  use:a=>{const [i,k]=a.split('/'),o=MODS.find(o=>o.id===i),t=o&&toolsOf(o).find(t=>t.id===k);if(!t)return void(m.innerHTML='<div class="warn">這個工具需要較新的資料檔。</div>');title(t.name);m.dataset.cav=OP.includes(t.id)?'依圖面推算，未經現場核對。開關閥件或隔離前，以正式圖面、船上程序和現場確認為準。':'依圖面整理，未經現場核對，以現場為準。';safe(()=>(t.view(m),1),0)||note('這個工具發生錯誤。其他功能不受影響。')}};
 
 // ---- 常用與最近（只存在這支裝置）----
 const favs=()=>LS.get('fav',[]).filter(c=>BY.has(c)||d.S[c]);
@@ -524,6 +529,44 @@ function dkMap(M,A){
 }
 mod({id:'deck',dept:'甲板',tools:[{id:'safety',name:'救生消防設備',desc:'每層甲板有哪些救生、消防設備，數量和位置',icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5m5 5L18 18m0-12-3.5 3.5m-5 5L6 18"/>',ready:()=>!!(DK.D&&DK.D.I),view:dkView}],
   search:t=>{if(!DK.D||!DK.D.I||!/[^\x00-\x7f]{2}|[a-z]{3}/i.test(t))return '';const h=dkHit(t);return h.length?sec(`救生消防設備（${h.length}）`,li(h.slice(0,8).map(i=>dkRow(i)))):''}});
+</script>
+<script>
+// 空調風管編號：資料在 d.M.duct，由 duct_build.py 產生，格式見該檔開頭。這裡不寫任何船舶資料
+const duD=()=>d.M&&d.M.duct,DU={q:''},DUK={E:['排風','從艙間抽出'],S:['送風','送到艙間'],I:['進風','從室外進來'],O:['排出','排到室外'],R:['回風','回到空調機']};
+const duK=c=>DUK[c.match(/[A-Z]/)[0]]||['風管',''],duZ=s=>/x/.test(s)?s.replace('x',' × ')+' mm':'直徑 '+s+' mm',duS={P:'左舷',S:'右舷',C:'中線附近'};
+const duW=e=>e[4]?`約 #${e[4][0]}${e[4][1]>e[4][0]?' 到 #'+e[4][1]:''}　${[...e[5]].map(k=>duS[k]).join('、')}`:'';
+const duA=c=>[...new Set(duD().T[c].map(e=>duD().D[e[2]]))].join('、');
+const duRow=c=>{const z=[...new Set(duD().T[c].flatMap(e=>e[3]))];return `<button class="rw" data-u="duct/find/${E(c)}"><span><b><span class="num">${E(c)}</span>　${duK(c)[0]}</b><small>${E(duA(c))}${z.length?'<br>'+E(z.slice(0,3).map(duZ).join('、'))+(z.length>3?' 等':''):''}</small></span>${GO}</button>`};
+// 比對用：去掉系統碼、點、橫線和尺寸，銘牌上的字母 O、I 常印成數字 0、1，所以視為相同
+const duN=s=>s.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+function duHit(s){                                                        // [完全符合, 開頭符合]
+  let t=s.trim().toUpperCase().replace(/\s+/g,'').replace(/([A-Z0-9])-(\d{2,4}(X\d{2,4})?)$/,'$1'),sys=/^571/.test(t);const n=duN(t),C=Object.keys(duD().T);
+  if(!sys&&!/^\d{0,4}[ESIOR]\d{0,3}$/.test(t))return [[],[]];if(!sys&&!/\d{2}/.test(t))return [[],[]];
+  const k=c=>sys?duN(c):duN(c).slice(3),ex=C.filter(c=>k(c)===n),rest=C.filter(c=>!ex.includes(c)&&(k(c).startsWith(n)||!sys&&/^[ES]\d{3}$/.test(t)&&c.endsWith(t)));
+  return [ex,n.length>=(sys?6:3)?rest:[]];
+}
+function duList(){
+  m.innerHTML=`<input class="fil" id="duq" placeholder="風管編號或甲板" aria-label="篩選風管編號" autocomplete="off" autocapitalize="characters" value="${E(DU.q)}"><div id="dul"></div>`;
+  const f=()=>{const C=Object.keys(duD().T),w=DU.q;let a=C;if(w){const [x,y]=duHit(w);a=[...x,...y];if(!a.length)a=C.filter(c=>c.toLowerCase().includes(w.toLowerCase())||duA(c).toLowerCase().replace(/ /g,'').includes(w.toLowerCase().replace(/ /g,''))||duK(c)[0]===w)}
+    $('dul').innerHTML=a.length?sec(`${a.length>60?'前 60 個，共 ':''}${a.length} 個`,li(a.slice(0,60).map(duRow))):'<p class="mut">沒有符合的風管編號。</p>'};
+  $('duq').oninput=e=>{DU.q=e.target.value.trim();f()};f();
+}
+function duItem(c){
+  const D=duD(),k=duK(c),N=D.N[c],F=D.F[c],t=D.T[c],code=x=>BY.has(x)?row(x):`<b class="num">${E(x)}</b>`,end=[...new Set(t.flatMap(e=>e[6]))],v=c.replace(/\D*$/,'').length<c.length?'':c.match(/[A-Z]\d+$/)[0],near=v?Object.keys(D.T).filter(x=>x!==c&&x.endsWith(v)):[];
+  title(c);m.innerHTML=`<div class="duct-h"><h1 class="num">${E(c)}</h1><p><b>${k[0]}</b>　${k[1]}</p></div>`
+    +(N?`<div class="duct-n"><b>現場銘牌</b><p class="num">${E(N[0])}</p><p>${E(N[1])}</p><p>${E(N[3])}</p>${duN(N[0])===duN(c)&&N[0]!==c?'<small>銘牌最後一碼印成數字 0，圖上是字母 O。</small>':''}</div>`:'')
+    +sec('在哪裡',li(t.map(e=>`<b>${E(D.D[e[2]])}${duW(e)?'　'+duW(e):''}</b><small>${e[3].length?E(e[3].map(duZ).join('、')):'圖上沒寫尺寸'}<br>${E(D.doc[e[0]][1])} 第 ${+e[1]} 頁</small>`)))
+    +(F?sec('風機',li([code(F)])):'')+(N&&N[2].filter(x=>x!==F).length?sec('圖上相連',li(N[2].filter(x=>x!==F).map(code))):'')
+    +(end.length?sec('末端風口',li(end.map(code))):'')+(near.length?sec('號碼相近的另一條',li(near.map(duRow))):'')
+    +`<p class="mut duct-f">肋位是圖上標示編號的地方。這張圖不是實際走向，只能用來找大概位置。圖號 ${[...new Set(t.map(e=>e[0]))].map(i=>`<span class="num">${E(D.doc[i][0])}</span>`).join('、')}。</p>`;
+}
+mod({id:'duct',dept:'機艙',tools:[{id:'find',name:'空調風管編號',desc:'輸入風管上的編號，看送風或排風、尺寸和位置',icon:'<path d="M3 7h11a4 4 0 0 1 4 4v9"/><path d="M3 13h7a2 2 0 0 1 2 2v5"/><path d="M10 20h10"/>',ready:()=>!!(duD()&&duD().T),view:()=>{const c=st.a.split('/')[2];c&&duD().T[c]?duItem(c):duList()}}],
+  card:x=>{if(!duD())return '';const a=Object.keys(duD().T).filter(c=>duD().F[c]===x[0]||duD().N[c]&&duD().N[c][2].includes(x[0])||duD().T[c].some(e=>e[6].includes(x[0])));return a.length?sec('相連的風管',li(a.map(duRow))):''},
+  search:t=>{
+    if(!duD())return '';const [x,y]=duHit(t),a=[...x,...y];if(!a.length)return '';
+    if(x.length)Promise.resolve().then(()=>{const b=$('duf');if(b)m.prepend(b)});                                              // 編號完全符合時移到最上面
+    return `<div id="duf">${sec(`空調風管（${a.length}）`,li(a.slice(0,8).map(duRow)))}${a.length>8?`<p class="mut">只列前 8 個，多打幾碼可縮小範圍。</p>`:''}</div>`;
+  }});
 </script>
 <script>
 // 機艙模組：駁運路徑。路徑事先算好放在資料檔（d.R），這裡只負責選擇與顯示
